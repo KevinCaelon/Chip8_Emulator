@@ -7,6 +7,10 @@ find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
 
 add_executable(
         Chip8_Emulator main.cpp
+        source/intern/window.cpp
+        source/window.h
+        source/intern/emulator.cpp
+        source/emulator.h
 
 )
 
