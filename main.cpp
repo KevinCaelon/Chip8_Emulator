@@ -2,6 +2,8 @@
 #include <ostream>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+
+#include "source/emulator.h"
 #include "source/window.h"
 
 #define WINDOW_WIDTH 64
@@ -18,6 +20,13 @@ int main(int argc, char *argv[]) {
   if (!Window::InitializeWindow(&state, "Chip-8 Emulator", "com.emulator.chip-8"))
   {
    return SDL_APP_FAILURE;
+  }
+
+  Chip8 chip8;
+
+  if (!chip8.LoadRom("/home/kevin/CLionProjects/Chip8_Emulator/glitchGhost.ch8"))
+  {
+    return SDL_APP_FAILURE;
   }
 
   // start game loop

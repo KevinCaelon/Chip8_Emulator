@@ -8,7 +8,6 @@
 #pragma once
 #include <cstdint>
 #include <string>
-#include <vector>
 
 class Chip8
 {
@@ -28,12 +27,6 @@ public:
 
     static constexpr unsigned int FontSet_SIZE = 80;
 
-    // struct fontset
-    // {
-    //     uint8_t font;
-    // };
-    //
-    // std::vector<fontset> FontSet;
     uint8_t FontSet[FontSet_SIZE] =
     {
         0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -68,7 +61,23 @@ public:
         }
     }
 
-    bool LoadRom(std::string filepath);
+    bool LoadRom(const std::string& filepath);
+
+    void OP_00E0();
+    void OP_00EE();
+    void OP_1NNN();
+    void OP_2NNN();
+    void OP_3XNN();
+    void OP_4XNN();
+    void OP_5XY0();
+    void OP_6XNN();
+    void OP_7XNN();
+    void OP_8XY0();
+    void OP_8XY1();
+    void OP_8XY2();
+    void OP_8XY3();
+    void OP_8XY4();
+    void OP_8XY5();
 };
 
 
