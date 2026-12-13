@@ -22,7 +22,7 @@ public:
     uint8_t delayTimer{};
     uint8_t soundTimer{};
     uint8_t keypad[16]{};
-    uint32_t video[64 * 32]{};
+    uint32_t video[32][64]{};
     uint16_t opcode{};
 
     static constexpr unsigned int FontSet_SIZE = 80;
@@ -63,6 +63,7 @@ public:
 
     bool LoadRom(const std::string& filepath);
 
+    uint8_t RandomNumberGenerator();
     void OP_00E0();
     void OP_00EE();
     void OP_1NNN();
@@ -78,6 +79,25 @@ public:
     void OP_8XY3();
     void OP_8XY4();
     void OP_8XY5();
+    void OP_8XY6();
+    void OP_8XY7();
+    void OP_8XYE();
+    void OP_9XY0();
+    void OP_ANNN();
+    void OP_BNNN();
+    void OP_CXNN();
+    void OP_DXYN();
+    void OP_EX9E();
+    void OP_EXA1();
+    void OP_FX07();
+    void OP_FX0A();
+    void OP_FX15();
+    void OP_FX18();
+    void OP_FX1E();
+    void OP_FX29();
+    void OP_FX33();
+    void OP_FX55();
+    void OP_FX65();
 };
 
 

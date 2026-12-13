@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <random>
 
 /**
  * Open the binary rom file and loads it into the memory.
@@ -50,6 +51,24 @@ bool Chip8::LoadRom(const std::string& filepath)
 
 
 /**
+ * Generate a random number between 0 - 255
+ * @return uint8_t between 0 - 255
+ */
+uint8_t Chip8::RandomNumberGenerator()
+{
+    // Create a random device using OS/hardware
+    std::random_device rnd;
+
+    // Provide the seed
+    std::mt19937 randgen(rnd());
+
+    // Define the range
+    std::uniform_int_distribution<uint8_t> dist(0, 255u);
+
+    return dist(randgen);
+}
+
+/**
  * Clears the screen
  */
 void Chip8::OP_00E0()
@@ -63,7 +82,8 @@ void Chip8::OP_00E0()
  */
 void Chip8::OP_00EE()
 {
-    // TODO
+    // decrement the pointer cause stack points to one address above the one that calls subroutine
+    pc = stack[--stack_pointer];
 }
 
 
@@ -73,7 +93,7 @@ void Chip8::OP_00EE()
 void Chip8::OP_1NNN()
 {
     //get the address NNN from opcode 1NNN
-    const uint16_t address = ( opcode & 0x0FFFu ) >> 8u;
+    const uint16_t address = opcode & 0x0FFFu;
 
     pc = address;
 }
@@ -84,7 +104,12 @@ void Chip8::OP_1NNN()
  */
 void Chip8::OP_2NNN()
 {
-    // TODO
+    const uint16_t address = opcode & 0x0FFFu;
+
+    // store the next pc in the stack and increment the stack pointer
+    stack[stack_pointer] = pc + 2;
+    ++stack_pointer;
+    pc = address;
 }
 
 
@@ -93,10 +118,10 @@ void Chip8::OP_2NNN()
  */
 void Chip8::OP_3XNN()
 {
-    const uint8_t register_address = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t constant = opcode & 0x00FFu;
 
-    if (registers[register_address] == constant)
+    if (registers[VX] == constant)
     {
         pc += 2;
     }
@@ -108,10 +133,10 @@ void Chip8::OP_3XNN()
  */
 void Chip8::OP_4XNN()
 {
-    const uint8_t register_address = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t constant = opcode & 0x00FFu;
 
-    if (registers[register_address] != constant)
+    if (registers[VX] != constant)
     {
         // increasing program counter to skip next instruction
         pc += 2;
@@ -124,10 +149,10 @@ void Chip8::OP_4XNN()
  */
 void Chip8::OP_5XY0()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    if (registers[first_register] == registers[second_register])
+    if (registers[VX] == registers[VY])
     {
         pc += 2;
     }
@@ -139,10 +164,10 @@ void Chip8::OP_5XY0()
  */
 void Chip8::OP_6XNN()
 {
-    const uint8_t register_address = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t constant = opcode & 0x00FFu;
 
-    registers[register_address] = constant;
+    registers[VX] = constant;
 }
 
 
@@ -151,10 +176,10 @@ void Chip8::OP_6XNN()
  */
 void Chip8::OP_7XNN()
 {
-    const uint8_t register_address = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t constant = opcode & 0x00FFu;
 
-    registers[register_address] += constant;
+    registers[VX] += constant;
 }
 
 
@@ -163,10 +188,10 @@ void Chip8::OP_7XNN()
  */
 void Chip8::OP_8XY0()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[first_register] = registers[second_register];
+    registers[VX] = registers[VY];
 }
 
 
@@ -175,10 +200,10 @@ void Chip8::OP_8XY0()
  */
 void Chip8::OP_8XY1()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 4u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 4u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[first_register] |= registers[second_register];
+    registers[VX] |= registers[VY];
 }
 
 
@@ -187,10 +212,10 @@ void Chip8::OP_8XY1()
  */
 void Chip8::OP_8XY2()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[first_register] &= registers[second_register];
+    registers[VX] &= registers[VY];
 }
 
 
@@ -199,10 +224,10 @@ void Chip8::OP_8XY2()
  */
 void Chip8::OP_8XY3()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[first_register] ^= registers[second_register];
+    registers[VX] ^= registers[VY];
 }
 
 
@@ -211,14 +236,14 @@ void Chip8::OP_8XY3()
  */
 void Chip8::OP_8XY4()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    const uint16_t sum = registers[first_register] + registers[second_register];
+    const uint16_t sum = registers[VX] + registers[VY];
 
-    registers[0xF] = 0xFF > sum ? 1 : 0;
+    registers[0xF] = 0xFF < sum ? 1 : 0;
 
-    registers[first_register] = sum & 0xFFu;
+    registers[VX] = sum & 0xFFu;
 }
 
 
@@ -227,17 +252,273 @@ void Chip8::OP_8XY4()
  */
 void Chip8::OP_8XY5()
 {
-    const uint8_t first_register = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t second_register = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    if (registers[first_register] > registers[second_register])
+    if (registers[VX] >= registers[VY])
     {
-        registers[0xFF] = 1;
-        registers[first_register] = 0x00u;
+        registers[0xF] = 1;
     }
     else
     {
-        registers[0xFF] = 0;
-        registers[first_register] -= registers[second_register];
+        // underflow
+        registers[0xF] = 0;
+    }
+
+    registers[VX] -= registers[VY];
+}
+
+
+/**
+ * Shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF.
+ */
+void Chip8::OP_8XY6()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    registers[0xF] = registers[VX] & 0x01u;
+    registers[VX] >>= 1;
+}
+
+
+/**
+ * Sets VX to VY minus VX. VF is set to 0 when there's an underflow, and 1 when there is not. (i.e. VF set to 1 if VY >= VX).
+ */
+void Chip8::OP_8XY7()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
+
+    if (registers[VY] >= registers[VX])
+    {
+        registers[0xF] = 1;
+    }
+    else
+    {
+        // underflow
+        registers[0xF] = 0;
+    }
+
+    registers[VX] = registers[VY] - registers[VX];
+
+}
+
+/**
+ * Shifts VX to the left by 1, then sets VF to 1 if the most significant bit of VX prior to that shift was set, or to 0 if it was unset.
+ */
+void Chip8::OP_8XYE()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    registers[0xF] = ( registers[VX] & 0x80u ) >> 7u;
+
+    registers[VX] <<= 1;
+}
+
+
+/**
+ * Skips the next instruction if VX does not equal VY. (Usually the next instruction is a jump to skip a code block).
+ */
+void Chip8::OP_9XY0()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
+
+    if ( registers[VX] != registers[VY] )
+    {
+        pc += 2;
+    }
+}
+
+/**
+ * Sets I to the address NNN.
+ */
+void Chip8::OP_ANNN()
+{
+    const uint16_t address = opcode & 0x0FFFu;
+
+    index = address;
+}
+
+
+/**
+ * Jumps to the address NNN plus V0.
+ */
+void Chip8::OP_BNNN()
+{
+    const uint16_t address = opcode & 0x0FFFu;
+
+    pc = address + registers[0x0];
+}
+
+
+/**
+ * Sets VX to the result of a bitwise and operation on a random number (Typically: 0 to 255) and NN.
+ */
+void Chip8::OP_CXNN()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t constant = opcode & 0x00FFu;
+
+    registers[VX] = RandomNumberGenerator() & constant;
+}
+
+/**
+ * Draws a sprite at coordinate (VX, VY) that has a width of 8 pixels and a height of N pixels.
+ * Each row of 8 pixels is read as bit-coded starting from memory location I;
+ * I value does not change after the execution of this instruction.
+ * As described above, VF is set to 1 if any screen pixels are flipped from set to unset when the sprite is drawn, and to 0 if that does not happen.
+ */
+void Chip8::OP_DXYN()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
+    const uint8_t height = opcode & 0x000Fu;
+    bool unset = false;
+
+    const uint8_t x = registers[VX] % 64;
+    const uint8_t y = registers[VY] % 32;
+
+    for (int row = 0; row < height; ++row)
+    {
+        if ( ( y + row ) > 31) break;
+
+        uint8_t sprite_array = memory[index + row];
+        for (int col = 0; col < 8; ++col)
+        {
+            if ( ( x + col ) > 63) break;
+
+            // this output as 8bit but I want 1 bit per video index
+            unset = video[y + row][x + col] == 1;
+
+            video[y + row][x + col] = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
+        }
+    }
+
+    registers[0xF] = unset ? 1 : 0;
+}
+
+
+/**
+ * Skips the next instruction if the key stored in VX(only consider the lowest nibble) is pressed (usually the next instruction is a jump to skip a code block).
+ */
+void Chip8::OP_EX9E()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    // TODO need to implement keypressed function currently just using fontset as substitute
+
+    if ( ( FontSet[1] & 0x0Fu ) & registers[VX])
+    {
+        pc += 2;
+    }
+}
+
+
+/**
+ * Skips the next instruction if the key stored in VX(only consider the lowest nibble) is not pressed (usually the next instruction is a jump to skip a code block).
+ */
+void Chip8::OP_EXA1()
+{
+    //TODO
+}
+
+
+/**
+ * Sets VX to the value of the delay timer.
+ */
+void Chip8::OP_FX07()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    registers[VX] = delayTimer;
+}
+
+
+/**
+ * A key press is awaited, and then stored in VX (blocking operation, all instruction halted until next key event, delay and sound timers should continue processing).
+ */
+void Chip8::OP_FX0A()
+{
+    //TODO
+}
+
+
+/**
+ * Sets the delay timer to VX.
+ */
+void Chip8::OP_FX15()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    delayTimer = registers[VX];
+}
+
+
+/**
+ * Sets the sound timer to VX.
+ */
+void Chip8::OP_FX18()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    soundTimer = registers[VX];
+}
+
+
+/**
+ * Adds VX to I. VF is not affected.
+ */
+void Chip8::OP_FX1E()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    index += registers[VX];
+}
+
+
+/**
+ * Sets I to the location of the sprite for the character in VX (only consider the lowest nibble). Characters 0-F (in hexadecimal) are represented by a 4x5 font.
+ */
+void Chip8::OP_FX29()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    //TODO
+}
+
+
+/**
+ * Stores the binary-coded decimal representation of VX, with the hundreds digit in memory at location in I, the tens digit at location I+1, and the ones digit at location I+2.
+ */
+void Chip8::OP_FX33()
+{
+    // TODO
+}
+
+
+/**
+ * Stores from V0 to VX (including VX) in memory, starting at address I. The offset from I is increased by 1 for each value written, but I itself is left unmodified.
+ */
+void Chip8::OP_FX55()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    for (int i = 0; i <= VX; ++i)
+    {
+        memory[index + i] = registers[i];
+    }
+}
+
+
+/**
+ * Fills from V0 to VX (including VX) with values from memory, starting at address I. The offset from I is increased by 1 for each value read, but I itself is left unmodified.
+ */
+void Chip8::OP_FX65()
+{
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    for (int i = 0; i <= VX; ++i)
+    {
+        registers[i] = memory[index + i];
     }
 }
