@@ -36,7 +36,7 @@ public:
     uint8_t delayTimer{};
     uint8_t soundTimer{};
     uint8_t key{0};
-    uint8_t video[32][64]{};
+    bool video[32][64]{};
     uint16_t opcode{};
 
     static constexpr unsigned int FontSet_SIZE = 80;

@@ -48,7 +48,8 @@ bool Display::InitializeWindow(const std::string& appname, const std::string& ap
         initSuccess = false;
     }
 
-    if (!SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, this->WindowWidth, this->WindowHeight))
+    this->Texture = SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, this->LogicalWidth, this->LogicalHeight);
+    if (!this->Texture)
     {
         SDL_Log("Couldn't create texture: %s", SDL_GetError());
         initSuccess = false;

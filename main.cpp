@@ -13,7 +13,7 @@
 // static auto targetFrameTime = std::chrono::microseconds(16'666);
 using Clock = std::chrono::steady_clock;
 
-static void pixelToTexture(uint32_t *texture, uint8_t pixels[32][64]);
+static void pixelToTexture(uint32_t *texture, bool pixels[32][64]);
 
 int main(const int argc, char *argv[]) {
 
@@ -40,7 +40,7 @@ int main(const int argc, char *argv[]) {
 
   const auto previousTime = Clock::now();
 
-  constexpr int pixelPitch = WINDOW_WIDTH * sizeof(chip8.video[0][0]);
+  constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
   uint32_t buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
 
   // start game loop
@@ -77,7 +77,7 @@ int main(const int argc, char *argv[]) {
   return 0;
 }
 
-void pixelToTexture(uint32_t *texture, uint8_t pixels[32][64])
+void pixelToTexture(uint32_t *texture, bool pixels[32][64])
 {
   int i = 0;
 
@@ -95,6 +95,5 @@ void pixelToTexture(uint32_t *texture, uint8_t pixels[32][64])
       }
       ++i;
     }
-    // ++i;
   }
 }
