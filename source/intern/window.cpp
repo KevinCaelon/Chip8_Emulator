@@ -48,12 +48,14 @@ bool Display::InitializeWindow(const std::string& appname, const std::string& ap
         initSuccess = false;
     }
 
-    this->Texture = SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, this->LogicalWidth, this->LogicalHeight);
+    this->Texture = SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, this->LogicalWidth, this->LogicalHeight);
     if (!this->Texture)
     {
         SDL_Log("Couldn't create texture: %s", SDL_GetError());
         initSuccess = false;
     }
+
+    SDL_SetTextureScaleMode(this->Texture, SDL_SCALEMODE_NEAREST);
 
     return initSuccess;
 }
