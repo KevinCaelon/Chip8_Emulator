@@ -6,14 +6,23 @@
 #include "SDL3/SDL_main.h"
 #include "string"
 
+
+Display::Display(const int width, const int height, const int logWidth, const int logHeight)
+{
+    WindowWidth = width;
+    WindowHeight = height;
+    LogicalWidth = logWidth;
+    LogicalHeight = logHeight;
+}
+
+
 /**
  * Initialize the window.
- * @param state current state of the window.
  * @param appname The name of the application ("My Game 2: Bad Guy's Revenge!").
  * @param appidentifier A unique string in reverse-domain format that identifies this app ("com.example.mygame2").
  * @return
  */
-bool Window::InitializeWindow(SDL_State *state, const std::string& appname, const std::string& appidentifier)
+bool Display::InitializeWindow(const std::string& appname, const std::string& appidentifier)
 {
     int initSuccess = true;
 
@@ -26,18 +35,22 @@ bool Window::InitializeWindow(SDL_State *state, const std::string& appname, cons
         initSuccess = false;
     }
 
-    if (!SDL_CreateWindowAndRenderer("Chip-8 Emulator", state->width, state->height, SDL_WINDOW_RESIZABLE,
-                                          &state->window, &state->renderer))
+    if (!SDL_CreateWindowAndRenderer("Chip-8 Emulator", this->WindowWidth, this->WindowHeight,
+        SDL_WINDOW_RESIZABLE, &this->Window, &this->Renderer))
     {
         SDL_Log("Couldn't create window and renderer: %s", SDL_GetError());
-        Window::Cleanup(state);
         initSuccess = false;
     }
 
-    if (!SDL_SetRenderLogicalPresentation(state->renderer, state->LogicalWidth,state->LogicalHeight, SDL_LOGICAL_PRESENTATION_LETTERBOX))
+    if (!SDL_SetRenderLogicalPresentation(this->Renderer, this->LogicalWidth,this->LogicalHeight, SDL_LOGICAL_PRESENTATION_LETTERBOX))
     {
         SDL_Log("Couldn't set logical presentation: %s", SDL_GetError());
-        Window::Cleanup(state);
+        initSuccess = false;
+    }
+
+    if (!SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, this->WindowWidth, this->WindowHeight))
+    {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
         initSuccess = false;
     }
 
@@ -47,38 +60,133 @@ bool Window::InitializeWindow(SDL_State *state, const std::string& appname, cons
 
 /**
  * Draw array of pixels on the screen.
- * @param state current window state pointer.
- * @param pixels array of pixel.
+ * @param buffer array of pixel.
+ * @param pitch
  */
-void Window::DrawPixels(const SDL_State *state, Pixel pixels[])
+void Display::Render(uint32_t buffer[], const int pitch) const
 {
     // Perform drawing command
-    SDL_SetRenderDrawColor(state->renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
-    SDL_RenderClear(state->renderer);  /* start with a blank canvas. */
+    SDL_SetRenderDrawColor(this->Renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
+    SDL_RenderClear(this->Renderer);  /* start with a blank canvas. */
 
-    SDL_SetRenderDrawColor(state->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-
-    const int total_pixels = state->LogicalWidth * state->LogicalHeight;
-    for (int i = 0; i < total_pixels; i++)
-    {
-        if (pixels[i].active)
-        {
-            SDL_RenderPoint(state->renderer, pixels[i].x, pixels[i].y);
-        }
-    }
-
-    // swap buffer and present
-    SDL_RenderPresent(state->renderer);
+    SDL_SetRenderDrawColor(this->Renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+    SDL_UpdateTexture(this->Texture, nullptr, buffer, pitch);
+    SDL_RenderTexture(this->Renderer, this->Texture, nullptr, nullptr);
+    SDL_RenderPresent(this->Renderer);
 }
 
+/*
+Keypad       Keyboard
++-+-+-+-+    +-+-+-+-+
+|1|2|3|C|    |1|2|3|4|
++-+-+-+-+    +-+-+-+-+
+|4|5|6|D|    |Q|W|E|R|
++-+-+-+-+ => +-+-+-+-+
+|7|8|9|E|    |A|S|D|F|
++-+-+-+-+    +-+-+-+-+
+|A|0|B|F|    |Z|X|C|V|
++-+-+-+-+    +-+-+-+-+
+*/
 
-
-/**
- * Clean up resource after use.
- * @param state current state of the window.
- */
-void Window::Cleanup(const SDL_State *state) {
-    SDL_DestroyRenderer(state->renderer);
-    SDL_DestroyWindow(state->window);
-    SDL_Quit();
+bool Display::ProcessInput(uint8_t* key)
+{
+    bool quit = false;
+    SDL_Event event;
+    while (SDL_PollEvent(&event))
+    {
+        switch (event.type)
+        {
+            case SDL_EVENT_QUIT:
+            {
+                quit = true;
+                break;
+            }
+            case SDL_EVENT_KEY_DOWN:
+            {
+                switch (event.key.key)
+                {
+                    case SDLK_ESCAPE:
+                        {
+                            quit = true;
+                            break;
+                        }
+                    case SDLK_X:
+                        {
+                            *key = '0';
+                            break;
+                        }
+                    case SDLK_1:
+                        {
+                            *key = '1';
+                        }
+                    case SDLK_2:
+                        {
+                            *key = '2';
+                        }
+                    case SDLK_3:
+                        {
+                            *key = '3';
+                        }
+                    case SDLK_Q:
+                        {
+                            *key = '4';
+                        }
+                    case SDLK_W:
+                        {
+                            *key = '5';
+                        }
+                    case SDLK_E:
+                        {
+                            *key = '6';
+                        }
+                    case SDLK_A:
+                        {
+                            *key = '7';
+                        }
+                    case SDLK_S:
+                        {
+                            *key = '8';
+                        }
+                    case SDLK_D:
+                        {
+                            *key = '9';
+                        }
+                    case SDLK_Z:
+                        {
+                            *key = 'A';
+                        }
+                    case SDLK_C:
+                        {
+                            *key = 'B';
+                        }
+                    case SDLK_4:
+                        {
+                            *key = 'C';
+                        }
+                    case SDLK_R:
+                        {
+                            *key = 'D';
+                        }
+                    case SDLK_F:
+                        {
+                            *key = 'E';
+                        }
+                    case SDLK_V:
+                        {
+                            *key = 'F';
+                        }
+                    default: break;
+                }
+            }
+            case SDL_EVENT_KEY_UP:
+            {
+                if (event.key.key)
+                {
+                    *key = 0;
+                }
+            }
+            default: break;
+        }
+    }
+    return quit;
 }

@@ -9,30 +9,39 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
-class Window
+class Display
 {
-public:
-
     struct Pixel
     {
         float x,y;
         bool active;
     };
 
-    struct SDL_State
-    {
-        SDL_Window *window;
-        SDL_Renderer *renderer;
-        int width;
-        int height;
+    private:
+        SDL_Window *Window{};
+        SDL_Renderer *Renderer{};
+        SDL_Texture *Texture{};
+        int WindowWidth;
+        int WindowHeight;
         int LogicalHeight, LogicalWidth;
-    };
 
-    static bool InitializeWindow(SDL_State* state, const std::string& appname, const std::string& appidentifier);
 
-    static void DrawPixels(const SDL_State* state, Pixel pixels[]);
+    public:
+        Display(int width, int height, int logWidth, int logHeight);
 
-    static void Cleanup(const SDL_State *state);
+        ~Display()
+        {
+            SDL_DestroyRenderer(this->Renderer);
+            SDL_DestroyWindow(this->Window);
+            SDL_Quit();
+        }
+
+    bool InitializeWindow(const std::string& appname, const std::string& appidentifier);
+
+    void Render(uint32_t buffer[], int pitch) const;
+
+    bool ProcessInput(uint8_t *key);
+
 };
 
 

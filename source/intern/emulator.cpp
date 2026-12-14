@@ -107,7 +107,7 @@ void Chip8::OP_2NNN()
     const uint16_t address = opcode & 0x0FFFu;
 
     // store the next pc in the stack and increment the stack pointer
-    stack[stack_pointer] = pc + 2;
+    stack[stack_pointer] = pc;
     ++stack_pointer;
     pc = address;
 }
@@ -406,9 +406,7 @@ void Chip8::OP_EX9E()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
 
-    // TODO need to implement keypressed function currently just using fontset as substitute
-
-    if ( ( FontSet[1] & 0x0Fu ) & registers[VX])
+    if (key == keypad[registers[VX]])
     {
         pc += 2;
     }
@@ -420,7 +418,12 @@ void Chip8::OP_EX9E()
  */
 void Chip8::OP_EXA1()
 {
-    //TODO
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    if (key != keypad[registers[VX]])
+    {
+        pc += 2;
+    }
 }
 
 
@@ -440,7 +443,23 @@ void Chip8::OP_FX07()
  */
 void Chip8::OP_FX0A()
 {
-    //TODO
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+
+    if (key)
+    {
+        for (int i = 0; i < 16; ++i)
+        {
+            if (key == keypad[i])
+            {
+                registers[VX] = i;
+            }
+        }
+    }
+    else
+    {
+        pc -= 2;
+    }
+
 }
 
 
@@ -483,7 +502,9 @@ void Chip8::OP_FX1E()
 void Chip8::OP_FX29()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
-    //TODO
+    const uint8_t digit = registers[VX];
+
+    index = FontStartAddress + ( digit * 5);
 }
 
 
@@ -492,7 +513,14 @@ void Chip8::OP_FX29()
  */
 void Chip8::OP_FX33()
 {
-    // TODO
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    uint8_t digit = registers[VX];
+
+    memory[index + 2] = digit % 10;
+    digit /= 10;
+    memory[index + 1] = digit % 10;
+    digit /= 10;
+    memory[index] = digit;
 }
 
 
@@ -503,7 +531,7 @@ void Chip8::OP_FX55()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
 
-    for (int i = 0; i <= VX; ++i)
+    for (uint8_t i = 0; i <= VX; ++i)
     {
         memory[index + i] = registers[i];
     }
@@ -517,8 +545,62 @@ void Chip8::OP_FX65()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
 
-    for (int i = 0; i <= VX; ++i)
+    for (uint8_t i = 0; i <= VX; ++i)
     {
         registers[i] = memory[index + i];
     }
+}
+
+
+void Chip8::Cycle()
+{
+    // decode the instruction
+    opcode = ( memory[pc] << 8u ) | memory[pc + 1];
+
+    // Incrementing the pc
+    pc += 2;
+
+    // Decode the instruction to know what to execute next
+    (this->*(table[(opcode & 0xF000u) >> 12u]))();
+
+}
+
+
+/**
+ * Decrement delay and sound timer every second
+ */
+void Chip8::TimeCycle()
+{
+    if (delayTimer > 0) --delayTimer;
+    if (soundTimer > 0) --soundTimer;
+}
+
+
+void Chip8::Table0()
+{
+    ((this)->*(table0[opcode & 0x000Fu]))();
+}
+
+
+void Chip8::Table8()
+{
+    ((this)->*(table8[opcode & 0x000Fu]))();
+}
+
+
+void Chip8::TableE()
+{
+    ((this)->*(tableE[opcode & 0x000Fu]))();
+}
+
+
+void Chip8::TableF()
+{
+    ((this)->*(tableF[opcode & 0x000Fu]))();
+}
+
+
+void Chip8::OP_NULL()
+{
+
 }
