@@ -10,10 +10,7 @@
 #define WINDOW_WIDTH 64
 #define WINDOW_HEIGHT 32
 
-// static auto targetFrameTime = std::chrono::microseconds(16'666);
 using Clock = std::chrono::steady_clock;
-
-static void pixelToTexture(uint32_t *texture, bool pixels[32][64]);
 
 int main(const int argc, char *argv[]) {
 
@@ -38,18 +35,21 @@ int main(const int argc, char *argv[]) {
    return SDL_APP_FAILURE;
   }
 
-  const auto previousTime = Clock::now();
 
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
   uint32_t buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
 
   // start game loop
+  auto previousTime = Clock::now();
+  // double elapsedTime = 0;
+
   bool running = true;
   while (running)
   {
     auto currentTime = Clock::now();
+    // double deltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime).count();
+    // elapsedTime += deltaTime;
     auto elapsedTime = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - previousTime);
-
     running = !platformDisplay.ProcessInput(&(chip8.key));
 
     // run cpu instruction every 2 milliseconds
@@ -61,10 +61,10 @@ int main(const int argc, char *argv[]) {
     // reduce delay timer and sound timer every second
     if (elapsedTime.count() % 1000)
     {
-      chip8.TimeCycle();
+      // chip8.TimeCycle();
     }
 
-    pixelToTexture(buffer, chip8.video);
+    platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
 
     // draw frames approx 60 fps
     if (elapsedTime.count() % 16)
@@ -72,28 +72,10 @@ int main(const int argc, char *argv[]) {
       platformDisplay.Render(buffer, pixelPitch);
     }
 
+    // previousTime = currentTime;
   }
 
   return 0;
 }
 
-void pixelToTexture(uint32_t *texture, bool pixels[32][64])
-{
-  int i = 0;
-
-  for (int row = 0; row < WINDOW_HEIGHT; row++)
-  {
-    for (int col = 0; col < WINDOW_WIDTH; col++)
-    {
-      if (pixels[row][col])
-      {
-        texture[i] = 0xFFFFFFFFu;
-      }
-      else
-      {
-        texture[i] = 0x00000000u;
-      }
-      ++i;
-    }
-  }
-}
+// TODO input not working

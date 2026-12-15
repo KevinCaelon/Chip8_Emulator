@@ -563,6 +563,15 @@ void Chip8::Cycle()
     // Decode the instruction to know what to execute next
     (this->*(table[(opcode & 0xF000u) >> 12u]))();
 
+    if (delayTimer > 0)
+    {
+        --delayTimer;
+    }
+
+    if (soundTimer > 0)
+    {
+        --soundTimer;
+    }
 }
 
 
@@ -596,11 +605,8 @@ void Chip8::TableE()
 
 void Chip8::TableF()
 {
-    ((this)->*(tableF[opcode & 0x000Fu]))();
+    ((this)->*(tableF[opcode & 0x00FFu]))();
 }
 
 
-void Chip8::OP_NULL()
-{
-
-}
+void Chip8::OP_NULL() {}

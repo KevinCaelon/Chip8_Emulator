@@ -29,7 +29,7 @@ bool Display::InitializeWindow(const std::string& appname, const std::string& ap
     // Create a Window
     SDL_SetAppMetadata(appname.c_str(), "1.0", appidentifier.c_str());
 
-    if (!SDL_Init(SDL_INIT_VIDEO))
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
     {
         SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
         initSuccess = false;
@@ -192,4 +192,26 @@ bool Display::ProcessInput(uint8_t* key)
         }
     }
     return quit;
+}
+
+
+void Display::PixelToTexture(uint32_t *texture, bool pixels[32][64], const uint32_t primaryColor, const uint32_t secondaryColor)
+{
+    int i = 0;
+
+    for (int row = 0; row < this->LogicalHeight; row++)
+    {
+        for (int col = 0; col < this->LogicalWidth; col++)
+        {
+            if (pixels[row][col])
+            {
+                texture[i] = primaryColor;
+            }
+            else
+            {
+                texture[i] = secondaryColor;
+            }
+            ++i;
+        }
+    }
 }
