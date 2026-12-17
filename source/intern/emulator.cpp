@@ -83,7 +83,8 @@ void Chip8::OP_00E0()
 void Chip8::OP_00EE()
 {
     // decrement the pointer cause stack points to one address above the one that calls subroutine
-    pc = stack[--stack_pointer];
+    --stack_pointer;
+    pc = stack[stack_pointer];
 }
 
 
@@ -563,15 +564,15 @@ void Chip8::Cycle()
     // Decode the instruction to know what to execute next
     (this->*(table[(opcode & 0xF000u) >> 12u]))();
 
-    if (delayTimer > 0)
-    {
-        --delayTimer;
-    }
-
-    if (soundTimer > 0)
-    {
-        --soundTimer;
-    }
+    // if (delayTimer > 0)
+    // {
+    //     --delayTimer;
+    // }
+    //
+    // if (soundTimer > 0)
+    // {
+    //     --soundTimer;
+    // }
 }
 
 

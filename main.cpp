@@ -53,22 +53,22 @@ int main(const int argc, char *argv[]) {
     running = !platformDisplay.ProcessInput(&(chip8.key));
 
     // run cpu instruction every 2 milliseconds
-    if (elapsedTime.count() % 2)
+    if (elapsedTime.count() % 2 == 0)
     {
       chip8.Cycle();
     }
 
     // reduce delay timer and sound timer every second
-    if (elapsedTime.count() % 1000)
+    if (elapsedTime.count() % 1000 == 0)
     {
-      // chip8.TimeCycle();
+      chip8.TimeCycle();
     }
 
-    platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
 
     // draw frames approx 60 fps
-    if (elapsedTime.count() % 16)
+    if (elapsedTime.count() % 16 == 0)
     {
+      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
       platformDisplay.Render(buffer, pixelPitch);
     }
 

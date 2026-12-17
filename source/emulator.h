@@ -15,11 +15,11 @@ class Chip8
 
 private:
 	using OpcodeHandler = void (Chip8::*)();
-	OpcodeHandler table[16];
-	OpcodeHandler table0[16];
-	OpcodeHandler table8[16];
-	OpcodeHandler tableE[16];
-	OpcodeHandler tableF[16];
+	OpcodeHandler table[0xF + 1]{};
+	OpcodeHandler table0[0xE + 1]{};
+	OpcodeHandler table8[0xE + 1]{};
+	OpcodeHandler tableE[0xE + 1]{};
+	OpcodeHandler tableF[0x65 + 1]{};
 	void Table0();
 	void Table8();
 	void TableE();
@@ -77,9 +77,11 @@ public:
         // Set up function pointer table
 		table[0x0] = &Chip8::Table0;
 
-    	for (int i = 1; i <= 0xF; ++i)
+    	for (int i = 1; i <= 0xE; ++i)
     	{
     		table0[i] = &Chip8::OP_NULL;
+    		table8[i] = &Chip8::OP_NULL;
+    		tableE[i] = &Chip8::OP_NULL;
     	}
     	table0[0x0] = &Chip8::OP_00E0;
     	table0[0xE] = &Chip8::OP_00EE;
@@ -93,10 +95,6 @@ public:
 		table[0x7] = &Chip8::OP_7XNN;
 		table[0x8] = &Chip8::Table8;
 
-    	for (int i = 8; i <= 0xF; ++i)
-    	{
-    		table8[i] = &Chip8::OP_NULL;
-    	}
     	table8[0x0] = &Chip8::OP_8XY0;
     	table8[0x1] = &Chip8::OP_8XY1;
     	table8[0x2] = &Chip8::OP_8XY2;
@@ -114,10 +112,6 @@ public:
 		table[0xD] = &Chip8::OP_DXYN;
 		table[0xE] = &Chip8::TableE;
 
-    	for (int i = 0; i <= 0xF; ++i)
-    	{
-    		tableE[i] = &Chip8::OP_NULL;
-    	}
     	tableE[0x1] = &Chip8::OP_EXA1;
     	tableE[0xE] = &Chip8::OP_EX9E;
 
