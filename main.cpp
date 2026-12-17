@@ -35,24 +35,24 @@ int main(const int argc, char *argv[]) {
    return SDL_APP_FAILURE;
   }
 
-
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
   uint32_t buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
 
   // start game loop
-  auto previousTime = Clock::now();
-  std::chrono::duration<float, std::chrono::milliseconds::period> elapsedTime{0};
+  auto startingTime = Clock::now();
+  auto previousTime = startingTime;
 
   bool running = true;
   while (running)
   {
     auto currentTime = Clock::now();
-    auto deltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
+    auto cpuDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
+    auto timerDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - startingTime);
 
-    running = !platformDisplay.ProcessInput(&(chip8.key));
+    running = !platformDisplay.ProcessInput(chip8.keypad);
 
     // Managing cpu cycles and rendering
-    if (deltaTime > std::chrono::milliseconds{3})
+    if (cpuDeltaTime > std::chrono::milliseconds{3})
     {
       previousTime = currentTime;
 
@@ -63,14 +63,12 @@ int main(const int argc, char *argv[]) {
     }
 
     // Managing emulator timer
-    if (elapsedTime > std::chrono::seconds{1})
-    {
+    // if (timerDeltaTime > std::chrono::milliseconds{1000})
+    // {
+      startingTime = currentTime;
       chip8.TimeCycle();
-    }
-
+    // }
   }
 
   return 0;
 }
-
-// TODO input not working

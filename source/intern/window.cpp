@@ -91,7 +91,7 @@ Keypad       Keyboard
 +-+-+-+-+    +-+-+-+-+
 */
 
-bool Display::ProcessInput(uint8_t* key)
+bool Display::ProcessInput(uint8_t keys[16])
 {
     bool quit = false;
     SDL_Event event;
@@ -111,88 +111,71 @@ bool Display::ProcessInput(uint8_t* key)
                     case SDLK_ESCAPE:
                         {
                             quit = true;
-                            break;
-                        }
+                        } break;
                     case SDLK_X:
                         {
-                            *key = 0x0u;
-                            break;
-                        }
+                            keys[0x0u] = 1;
+                        } break;
                     case SDLK_1:
                         {
-                            *key = 0x1u;
-                            break;
-                        }
+                            keys[0x1u] = 1;
+                        } break;
                     case SDLK_2:
                         {
-                            *key = 0x2u;
-                            break;
-                        }
+                            keys[0x2u] = 1;
+                        } break;
                     case SDLK_3:
                         {
-                            *key = 0x3u;
-                            break;
-                        }
+                            keys[0x3u] = 1;
+                        } break;
                     case SDLK_Q:
                         {
-                            *key = 0x4u;
-                            break;
-                        }
+                            keys[0x4u] = 1;
+                        } break;
                     case SDLK_W:
                         {
-                            *key = 0x5u;
-                            break;
-                        }
+                            keys[0x5u] = 1;
+                        } break;
                     case SDLK_E:
                         {
-                            *key = 0x6u;
-                            break;
-                        }
+                            keys[0x6u] = 1;
+                        } break;
                     case SDLK_A:
                         {
-                            *key = 0x7u;
-                            break;
-                        }
+                            keys[0x7u] = 1;
+                        } break;
                     case SDLK_S:
                         {
-                            *key = 0x8u;
-                            break;
-                        }
+                            keys[0x8u] = 1;
+                        } break;
                     case SDLK_D:
                         {
-                            *key = 0x9u;
-                            break;
-                        }
+                            keys[0x9u] = 1;
+                        } break;
                     case SDLK_Z:
                         {
-                            *key = 0xAu;
-                            break;
-                        }
+                            keys[0xAu] = 1;
+                        } break;
                     case SDLK_C:
                         {
-                            *key = 0xBu;
-                            break;
-                        }
+                            keys[0xBu] = 1;
+                        } break;
                     case SDLK_4:
                         {
-                            *key = 0xCu;
-                            break;
-                        }
+                            keys[0xCu] = 1;
+                        } break;
                     case SDLK_R:
                         {
-                            *key = 0xDu;
-                            break;
-                        }
+                            keys[0xDu] = 1;
+                        } break;
                     case SDLK_F:
                         {
-                            *key = 0xEu;
-                            break;
-                        }
+                            keys[0xEu] = 1;
+                        } break;
                     case SDLK_V:
                         {
-                            *key = 0xFu;
-                            break;
-                        }
+                            keys[0xFu] = 1;
+                        } break;
                     default: break;
                 }
             }
@@ -200,27 +183,81 @@ bool Display::ProcessInput(uint8_t* key)
             {
                 if (event.key.key)
                 {
-                    *key = NULL;
-                    break;
+                    case SDLK_X:
+                        {
+                            keys[0x0u] = 0;
+                        } break;
+                    case SDLK_1:
+                        {
+                            keys[0x1u] = 0;
+                        } break;
+                    case SDLK_2:
+                        {
+                            keys[0x2u] = 0;
+                        } break;
+                    case SDLK_3:
+                        {
+                            keys[0x3u] = 0;
+                        } break;
+                    case SDLK_Q:
+                        {
+                            keys[0x4u] = 0;
+                        } break;
+                    case SDLK_W:
+                        {
+                            keys[0x5u] = 0;
+                        } break;
+                    case SDLK_E:
+                        {
+                            keys[0x6u] = 0;
+                        } break;
+                    case SDLK_A:
+                        {
+                            keys[0x7u] = 0;
+                        } break;
+                    case SDLK_S:
+                        {
+                            keys[0x8u] = 0;
+                        } break;
+                    case SDLK_D:
+                        {
+                            keys[0x9u] = 0;
+                        } break;
+                    case SDLK_Z:
+                        {
+                            keys[0xAu] = 0;
+                        } break;
+                    case SDLK_C:
+                        {
+                            keys[0xBu] = 0;
+                        } break;
+                    case SDLK_4:
+                        {
+                            keys[0xCu] = 0;
+                        } break;
+                    case SDLK_R:
+                        {
+                            keys[0xDu] = 0;
+                        } break;
+                    case SDLK_F:
+                        {
+                            keys[0xEu] = 0;
+                        } break;
+                    case SDLK_V:
+                        {
+                            keys[0xFu] = 0;
+                        } break;
                 }
-                // switch (event.key.key)
-                // {
-                //     case SDLK_SPACE:
-                //         {
-                //             quit = true;
-                //             break;
-                //         }
-                //     default: ;
-                // }
             }
             default: break;
         }
     }
+
     return quit;
 }
 
 
-void Display::PixelToTexture(uint32_t *texture, bool pixels[32][64], const uint32_t primaryColor, const uint32_t secondaryColor)
+void Display::PixelToTexture(uint32_t *texture, bool pixels[32][64], const uint32_t primaryColor, const uint32_t secondaryColor) const
 {
     int i = 0;
 

@@ -201,7 +201,7 @@ void Chip8::OP_8XY0()
  */
 void Chip8::OP_8XY1()
 {
-    const uint8_t VX = ( opcode & 0x0F00u ) >> 4u;
+    const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] |= registers[VY];
@@ -390,9 +390,10 @@ void Chip8::OP_DXYN()
             if ( ( x + col ) > 63) break;
 
             // this output as 8bit but I want 1 bit per video index
-            unset = video[y + row][x + col] == 1;
+            const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
+            if (video[y + row][x + col] == 1 && !result) unset = true;
 
-            video[y + row][x + col] = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
+            video[y + row][x + col] = result;
         }
     }
 
@@ -406,8 +407,9 @@ void Chip8::OP_DXYN()
 void Chip8::OP_EX9E()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t key = registers[VX] & 0x0Fu;
 
-    if (key == keypad[registers[VX]])
+    if (keypad[key])
     {
         pc += 2;
     }
@@ -420,8 +422,9 @@ void Chip8::OP_EX9E()
 void Chip8::OP_EXA1()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t key = registers[VX] & 0x0F;
 
-    if (key != keypad[registers[VX]])
+    if (!keypad[key])
     {
         pc += 2;
     }
@@ -446,91 +449,15 @@ void Chip8::OP_FX0A()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
 
-    if (key)
+    for (int i = 0; i <= 0xF; ++i)
     {
-        for (int i = 0; i < 16; ++i)
+        if (keypad[i])
         {
-            if (key == keypad[i])
-            {
-                registers[VX] = i;
-            }
+            registers[VX] = i;
+            break;
         }
     }
-    else
-    {
-        pc -= 2;
-    }
-
-    // if (keypad[0])
-    // {
-    //     registers[VX] = 0;
-    // }
-    // else if (keypad[1])
-    // {
-    //     registers[VX] = 1;
-    // }
-    // else if (keypad[2])
-    // {
-    //     registers[VX] = 2;
-    // }
-    // else if (keypad[3])
-    // {
-    //     registers[VX] = 3;
-    // }
-    // else if (keypad[4])
-    // {
-    //     registers[VX] = 4;
-    // }
-    // else if (keypad[5])
-    // {
-    //     registers[VX] = 5;
-    // }
-    // else if (keypad[6])
-    // {
-    //     registers[VX] = 6;
-    // }
-    // else if (keypad[7])
-    // {
-    //     registers[VX] = 7;
-    // }
-    // else if (keypad[8])
-    // {
-    //     registers[VX] = 8;
-    // }
-    // else if (keypad[9])
-    // {
-    //     registers[VX] = 9;
-    // }
-    // else if (keypad[10])
-    // {
-    //     registers[VX] = 10;
-    // }
-    // else if (keypad[11])
-    // {
-    //     registers[VX] = 11;
-    // }
-    // else if (keypad[12])
-    // {
-    //     registers[VX] = 12;
-    // }
-    // else if (keypad[13])
-    // {
-    //     registers[VX] = 13;
-    // }
-    // else if (keypad[14])
-    // {
-    //     registers[VX] = 14;
-    // }
-    // else if (keypad[15])
-    // {
-    //     registers[VX] = 15;
-    // }
-    // else
-    // {
-    //     pc -= 2;
-    // }
-
-
+    pc -= 2;
 }
 
 
@@ -633,7 +560,6 @@ void Chip8::Cycle()
 
     // Decode the instruction to know what to execute next
     (this->*(table[(opcode & 0xF000u) >> 12u]))();
-
 }
 
 
