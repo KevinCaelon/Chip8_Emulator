@@ -1,8 +1,6 @@
 #include <chrono>
 #include <iostream>
 #include <ostream>
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 
 #include "source/emulator.h"
 #include "source/window.h"
@@ -52,7 +50,7 @@ int main(const int argc, char *argv[]) {
     running = !platformDisplay.ProcessInput(chip8.keypad);
 
     // Managing cpu cycles and rendering
-    if (cpuDeltaTime > std::chrono::milliseconds{3})
+    if (cpuDeltaTime > std::chrono::milliseconds{1})
     {
       previousTime = currentTime;
 
@@ -63,11 +61,11 @@ int main(const int argc, char *argv[]) {
     }
 
     // Managing emulator timer
-    // if (timerDeltaTime > std::chrono::milliseconds{1000})
-    // {
-      startingTime = currentTime;
+    if (timerDeltaTime > std::chrono::milliseconds{16})
+    {
       chip8.TimeCycle();
-    // }
+      startingTime = currentTime;
+    }
   }
 
   return 0;

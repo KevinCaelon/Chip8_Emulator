@@ -40,7 +40,7 @@ class Display
 
     void Render(uint32_t buffer[], int pitch) const;
 
-    bool ProcessInput(uint8_t keys[16]);
+    bool ProcessInput(uint8_t* keys);
     void PixelToTexture(uint32_t* texture, bool pixels[32][64], uint32_t primaryColor, uint32_t secondaryColor) const;
 };
 

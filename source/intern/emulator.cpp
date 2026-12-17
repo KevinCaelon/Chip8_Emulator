@@ -391,7 +391,7 @@ void Chip8::OP_DXYN()
 
             // this output as 8bit but I want 1 bit per video index
             const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
-            if (video[y + row][x + col] == 1 && !result) unset = true;
+            if (video[y + row][x + col] == 1 && result == 0) unset = true;
 
             video[y + row][x + col] = result;
         }
@@ -454,7 +454,7 @@ void Chip8::OP_FX0A()
         if (keypad[i])
         {
             registers[VX] = i;
-            break;
+            return;
         }
     }
     pc -= 2;
@@ -500,9 +500,9 @@ void Chip8::OP_FX1E()
 void Chip8::OP_FX29()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t digit = registers[VX];
+    const uint8_t digit = registers[VX] & 0x0Fu;
 
-    index = FontStartAddress + ( digit * 5);
+    index = FontStartAddress + (digit * 5);
 }
 
 

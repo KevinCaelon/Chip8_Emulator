@@ -2,6 +2,9 @@
 // Created by kevin on 12/10/26.
 
 #include "../window.h"
+
+#include <iostream>
+
 #include "SDL3/SDL.h"
 #include "SDL3/SDL_main.h"
 #include "string"
@@ -91,7 +94,7 @@ Keypad       Keyboard
 +-+-+-+-+    +-+-+-+-+
 */
 
-bool Display::ProcessInput(uint8_t keys[16])
+bool Display::ProcessInput(uint8_t* keys)
 {
     bool quit = false;
     SDL_Event event;
@@ -178,10 +181,11 @@ bool Display::ProcessInput(uint8_t keys[16])
                         } break;
                     default: break;
                 }
+                break;
             }
             case SDL_EVENT_KEY_UP:
             {
-                if (event.key.key)
+                switch (event.key.key)
                 {
                     case SDLK_X:
                         {
@@ -247,7 +251,9 @@ bool Display::ProcessInput(uint8_t keys[16])
                         {
                             keys[0xFu] = 0;
                         } break;
+                    default: break;
                 }
+                break;
             }
             default: break;
         }
