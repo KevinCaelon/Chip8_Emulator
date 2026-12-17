@@ -134,7 +134,7 @@ public:
 
     }
 
-    uint8_t keypad[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+    uint8_t keypad[16] = { 0x0u, 0x1u, 0x2u, 0x3u, 0x4u, 0x5u, 0x6u, 0x7u, 0x8u, 0x9u, 0xAu, 0xBu, 0xCu, 0xDu, 0xEu, 0xFu};
 
     bool LoadRom(const std::string& filepath);
 

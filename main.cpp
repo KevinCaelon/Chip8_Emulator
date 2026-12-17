@@ -28,7 +28,7 @@ int main(const int argc, char *argv[]) {
     return SDL_APP_FAILURE;
   }
 
-  Display platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
+  auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
 
   if (!platformDisplay.InitializeWindow("Chip-8 Emulator", "com.emulator.chip-8"))
   {
@@ -41,38 +41,33 @@ int main(const int argc, char *argv[]) {
 
   // start game loop
   auto previousTime = Clock::now();
-  // double elapsedTime = 0;
+  std::chrono::duration<float, std::chrono::milliseconds::period> elapsedTime{0};
 
   bool running = true;
   while (running)
   {
     auto currentTime = Clock::now();
-    // double deltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime).count();
-    // elapsedTime += deltaTime;
-    auto elapsedTime = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - previousTime);
+    auto deltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
+
     running = !platformDisplay.ProcessInput(&(chip8.key));
 
-    // run cpu instruction every 2 milliseconds
-    if (elapsedTime.count() % 2 == 0)
+    // Managing cpu cycles and rendering
+    if (deltaTime > std::chrono::milliseconds{3})
     {
+      previousTime = currentTime;
+
       chip8.Cycle();
+      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
+
+      platformDisplay.Render(buffer, pixelPitch);
     }
 
-    // reduce delay timer and sound timer every second
-    if (elapsedTime.count() % 1000 == 0)
+    // Managing emulator timer
+    if (elapsedTime > std::chrono::seconds{1})
     {
       chip8.TimeCycle();
     }
 
-
-    // draw frames approx 60 fps
-    if (elapsedTime.count() % 16 == 0)
-    {
-      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
-      platformDisplay.Render(buffer, pixelPitch);
-    }
-
-    // previousTime = currentTime;
   }
 
   return 0;

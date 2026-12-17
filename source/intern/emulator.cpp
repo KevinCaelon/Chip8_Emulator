@@ -461,6 +461,76 @@ void Chip8::OP_FX0A()
         pc -= 2;
     }
 
+    // if (keypad[0])
+    // {
+    //     registers[VX] = 0;
+    // }
+    // else if (keypad[1])
+    // {
+    //     registers[VX] = 1;
+    // }
+    // else if (keypad[2])
+    // {
+    //     registers[VX] = 2;
+    // }
+    // else if (keypad[3])
+    // {
+    //     registers[VX] = 3;
+    // }
+    // else if (keypad[4])
+    // {
+    //     registers[VX] = 4;
+    // }
+    // else if (keypad[5])
+    // {
+    //     registers[VX] = 5;
+    // }
+    // else if (keypad[6])
+    // {
+    //     registers[VX] = 6;
+    // }
+    // else if (keypad[7])
+    // {
+    //     registers[VX] = 7;
+    // }
+    // else if (keypad[8])
+    // {
+    //     registers[VX] = 8;
+    // }
+    // else if (keypad[9])
+    // {
+    //     registers[VX] = 9;
+    // }
+    // else if (keypad[10])
+    // {
+    //     registers[VX] = 10;
+    // }
+    // else if (keypad[11])
+    // {
+    //     registers[VX] = 11;
+    // }
+    // else if (keypad[12])
+    // {
+    //     registers[VX] = 12;
+    // }
+    // else if (keypad[13])
+    // {
+    //     registers[VX] = 13;
+    // }
+    // else if (keypad[14])
+    // {
+    //     registers[VX] = 14;
+    // }
+    // else if (keypad[15])
+    // {
+    //     registers[VX] = 15;
+    // }
+    // else
+    // {
+    //     pc -= 2;
+    // }
+
+
 }
 
 
@@ -564,20 +634,11 @@ void Chip8::Cycle()
     // Decode the instruction to know what to execute next
     (this->*(table[(opcode & 0xF000u) >> 12u]))();
 
-    // if (delayTimer > 0)
-    // {
-    //     --delayTimer;
-    // }
-    //
-    // if (soundTimer > 0)
-    // {
-    //     --soundTimer;
-    // }
 }
 
 
 /**
- * Decrement delay and sound timer every second
+ * Decrement delay and sound timer @60 hertz
  */
 void Chip8::TimeCycle()
 {

@@ -115,68 +115,83 @@ bool Display::ProcessInput(uint8_t* key)
                         }
                     case SDLK_X:
                         {
-                            *key = '0';
+                            *key = 0x0u;
                             break;
                         }
                     case SDLK_1:
                         {
-                            *key = '1';
+                            *key = 0x1u;
+                            break;
                         }
                     case SDLK_2:
                         {
-                            *key = '2';
+                            *key = 0x2u;
+                            break;
                         }
                     case SDLK_3:
                         {
-                            *key = '3';
+                            *key = 0x3u;
+                            break;
                         }
                     case SDLK_Q:
                         {
-                            *key = '4';
+                            *key = 0x4u;
+                            break;
                         }
                     case SDLK_W:
                         {
-                            *key = '5';
+                            *key = 0x5u;
+                            break;
                         }
                     case SDLK_E:
                         {
-                            *key = '6';
+                            *key = 0x6u;
+                            break;
                         }
                     case SDLK_A:
                         {
-                            *key = '7';
+                            *key = 0x7u;
+                            break;
                         }
                     case SDLK_S:
                         {
-                            *key = '8';
+                            *key = 0x8u;
+                            break;
                         }
                     case SDLK_D:
                         {
-                            *key = '9';
+                            *key = 0x9u;
+                            break;
                         }
                     case SDLK_Z:
                         {
-                            *key = 'A';
+                            *key = 0xAu;
+                            break;
                         }
                     case SDLK_C:
                         {
-                            *key = 'B';
+                            *key = 0xBu;
+                            break;
                         }
                     case SDLK_4:
                         {
-                            *key = 'C';
+                            *key = 0xCu;
+                            break;
                         }
                     case SDLK_R:
                         {
-                            *key = 'D';
+                            *key = 0xDu;
+                            break;
                         }
                     case SDLK_F:
                         {
-                            *key = 'E';
+                            *key = 0xEu;
+                            break;
                         }
                     case SDLK_V:
                         {
-                            *key = 'F';
+                            *key = 0xFu;
+                            break;
                         }
                     default: break;
                 }
@@ -185,8 +200,18 @@ bool Display::ProcessInput(uint8_t* key)
             {
                 if (event.key.key)
                 {
-                    *key = 0;
+                    *key = NULL;
+                    break;
                 }
+                // switch (event.key.key)
+                // {
+                //     case SDLK_SPACE:
+                //         {
+                //             quit = true;
+                //             break;
+                //         }
+                //     default: ;
+                // }
             }
             default: break;
         }
