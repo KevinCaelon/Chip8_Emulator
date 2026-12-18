@@ -11,6 +11,8 @@ add_executable(
         source/window.h
         source/intern/emulator.cpp
         source/emulator.h
+        source/intern/audio.cpp
+        source/audio.h
 
 )
 

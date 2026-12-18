@@ -2,6 +2,7 @@
 #include <iostream>
 #include <ostream>
 
+#include "source/audio.h"
 #include "source/emulator.h"
 #include "source/window.h"
 
@@ -18,6 +19,7 @@ int main(const int argc, char *argv[]) {
     std::exit(SDL_APP_FAILURE);
   }
 
+  // Emulator
   Chip8 chip8;
 
   std::string filepath = argv[1];
@@ -26,6 +28,7 @@ int main(const int argc, char *argv[]) {
     return SDL_APP_FAILURE;
   }
 
+  // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
 
   if (!platformDisplay.InitializeWindow("Chip-8 Emulator", "com.emulator.chip-8"))
@@ -35,6 +38,14 @@ int main(const int argc, char *argv[]) {
 
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
   uint32_t buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
+
+  // Audio
+  auto audio = Audio(0);
+
+  if (!audio.Initialize())
+  {
+    return SDL_APP_FAILURE;
+  }
 
   // start game loop
   auto startingTime = Clock::now();
@@ -66,7 +77,13 @@ int main(const int argc, char *argv[]) {
       chip8.TimeCycle();
       platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
       platformDisplay.Render(buffer, pixelPitch);
+
+      if (chip8.soundTimer > 0)
+      {
+        audio.PlayAudio();
+      }
     }
+
   }
 
   return 0;

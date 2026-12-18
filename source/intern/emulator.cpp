@@ -459,7 +459,6 @@ void Chip8::OP_FX0A()
     }
 }
 
-
 /**
  * Sets the delay timer to VX.
  */
