@@ -47,7 +47,7 @@ int main(const int argc, char *argv[]) {
     auto cpuDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
     auto timerDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - startingTime);
 
-    running = !platformDisplay.ProcessInput(chip8.keypad);
+    running = !platformDisplay.ProcessInput(&chip8.key);
 
     // Managing cpu cycles
     if (cpuDeltaTime > std::chrono::milliseconds{1})

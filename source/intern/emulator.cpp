@@ -407,9 +407,9 @@ void Chip8::OP_DXYN()
 void Chip8::OP_EX9E()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t key = registers[VX] & 0x0Fu;
+    const uint8_t keypad = registers[VX] & 0x0Fu;
 
-    if (keypad[key])
+    if (key == keypad)
     {
         pc += 2;
     }
@@ -422,9 +422,9 @@ void Chip8::OP_EX9E()
 void Chip8::OP_EXA1()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
-    const uint8_t key = registers[VX] & 0x0F;
+    const uint8_t keypad = registers[VX] & 0x0F;
 
-    if (!keypad[key])
+    if (key != keypad)
     {
         pc += 2;
     }
@@ -449,15 +449,14 @@ void Chip8::OP_FX0A()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
 
-    for (int i = 0; i <= 0xF; ++i)
+    if (key && key <= 0xFu)
     {
-        if (keypad[i])
-        {
-            registers[VX] = i;
-            return;
-        }
+        registers[VX] = key;
     }
-    pc -= 2;
+    else
+    {
+        pc -= 2;
+    }
 }
 
 

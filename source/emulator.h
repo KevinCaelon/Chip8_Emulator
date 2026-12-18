@@ -35,7 +35,8 @@ public:
     uint8_t stack_pointer{};
     uint8_t delayTimer{};
     uint8_t soundTimer{};
-    uint8_t keypad[16]{};
+    // uint8_t keypad[16]{};
+	uint8_t key{};
     bool video[32][64]{};
     uint16_t opcode{};
 
