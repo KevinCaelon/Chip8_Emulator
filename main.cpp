@@ -49,22 +49,23 @@ int main(const int argc, char *argv[]) {
 
     running = !platformDisplay.ProcessInput(chip8.keypad);
 
-    // Managing cpu cycles and rendering
+    // Managing cpu cycles
     if (cpuDeltaTime > std::chrono::milliseconds{1})
     {
       previousTime = currentTime;
 
       chip8.Cycle();
-      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
 
-      platformDisplay.Render(buffer, pixelPitch);
     }
 
-    // Managing emulator timer
+    // Managing emulator timer and rendering
     if (timerDeltaTime > std::chrono::milliseconds{16})
     {
-      chip8.TimeCycle();
       startingTime = currentTime;
+
+      chip8.TimeCycle();
+      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
+      platformDisplay.Render(buffer, pixelPitch);
     }
   }
 
