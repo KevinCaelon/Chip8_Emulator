@@ -29,14 +29,14 @@ private:
 public:
     uint8_t registers[16]{};
     uint8_t memory[4096]{};
-    uint16_t index{};
+    uint16_t index;
     uint16_t pc{};
     uint16_t stack[16]{};
-    uint8_t stack_pointer{};
-    uint8_t delayTimer{};
-    uint8_t soundTimer{};
-    // uint8_t keypad[16]{};
-	uint8_t key{};
+    uint8_t stack_pointer;
+    uint8_t delayTimer;
+    uint8_t soundTimer;
+    uint8_t keypad[16]{};
+	// uint8_t key{};
     bool video[32][64]{};
     uint16_t opcode{};
 
@@ -66,6 +66,11 @@ public:
     unsigned int StartAddress = 0x200;
 
     Chip8() {
+    	index = 0;
+    	stack_pointer = 0;
+    	delayTimer = 0;
+    	soundTimer = 0;
+
         // Initialize program counter
         pc = StartAddress;
 
@@ -133,6 +138,9 @@ public:
     	tableF[0x55] = &Chip8::OP_FX55;
     	tableF[0x65] = &Chip8::OP_FX65;
     }
+
+	~Chip8()
+    = default;
 
     bool LoadRom(const std::string& filepath);
 
