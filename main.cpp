@@ -47,32 +47,31 @@ int main(const int argc, char *argv[]) {
     return SDL_APP_FAILURE;
   }
 
-  // start game loop
-  auto startingTime = Clock::now();
-  auto previousTime = startingTime;
+  // Start game loop
+  auto cpuCyclePreviousTime = Clock::now();
+  auto previousTime = cpuCyclePreviousTime;
 
   bool running = true;
   while (running)
   {
     auto currentTime = Clock::now();
-    auto cpuDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
-    auto timerDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - startingTime);
+    auto cpuDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - cpuCyclePreviousTime);
+    auto timerDeltaTime = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - previousTime);
 
-    running = !platformDisplay.ProcessInput(&chip8.key);
+    // Handling Inputs
+    running = !platformDisplay.ProcessInput(chip8.keypad);
 
-    // Managing cpu cycles
+    // Managing CPU cycles
     if (cpuDeltaTime > std::chrono::milliseconds{1})
     {
-      previousTime = currentTime;
-
+      cpuCyclePreviousTime = currentTime;
       chip8.Cycle();
-
     }
 
     // Managing emulator timer and rendering
-    if (timerDeltaTime > std::chrono::milliseconds{16})
+    if (timerDeltaTime > std::chrono::milliseconds{17})
     {
-      startingTime = currentTime;
+      previousTime = currentTime;
 
       chip8.TimeCycle();
       platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
