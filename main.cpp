@@ -4,6 +4,7 @@
 
 #include "source/audio.h"
 #include "source/emulator.h"
+#include "source/rom.h"
 #include "source/window.h"
 
 #define WINDOW_WIDTH 64
@@ -27,6 +28,9 @@ int main(const int argc, char *argv[]) {
   {
     return SDL_APP_FAILURE;
   }
+
+  auto roms = RomMetaData();
+  roms.Load(filepath);
 
   // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -74,7 +78,7 @@ int main(const int argc, char *argv[]) {
       previousTime = currentTime;
 
       chip8.TimeCycle();
-      platformDisplay.PixelToTexture(buffer, chip8.video, 0xFFFFFFFF, 0x00555555);
+      platformDisplay.PixelToTexture(buffer, chip8.video, roms.primaryColor, roms.secondaryColor);
       platformDisplay.Render(buffer, pixelPitch);
 
       if (chip8.soundTimer > 0)
