@@ -4,3 +4,4 @@ Roms/
 
 debug/
 cmake-build-debug/
+python_api/__pycache__/
