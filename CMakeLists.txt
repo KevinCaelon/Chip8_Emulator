@@ -4,6 +4,8 @@ project(Chip8_Emulator)
 set(CMAKE_CXX_STANDARD 23)
 
 find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
+find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+find_package(pybind11 CONFIG REQUIRED)
 
 add_executable(
         Chip8_Emulator main.cpp
@@ -13,8 +15,14 @@ add_executable(
         source/emulator.h
         source/intern/audio.cpp
         source/audio.h
+        source/intern/rom.cpp
+        source/rom.h
 
 )
 
+target_link_libraries(Chip8_Emulator PRIVATE SDL3::SDL3 pybind11::embed Python3::Python)
 
-target_link_libraries(Chip8_Emulator PRIVATE SDL3::SDL3)
+target_compile_definitions(
+        Chip8_Emulator PRIVATE
+        ROM_METADATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/python_api"
+)

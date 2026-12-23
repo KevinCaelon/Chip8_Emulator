@@ -5,6 +5,12 @@ A simple implementation of chip 8 emulator written in C++ using SDL 3.0 for mana
 
 It implements 34 out of 35 opcode inside CHIP-8 except for opcode 0NNN.
 
+## Install dependencies
+Install pybind11 and SDL3 in fedora
+```bash
+sudo dnf install pybind11-devel SDL3-devel
+```
+
 
 ## Run program
 
@@ -20,7 +26,7 @@ cmake ..
 make
 ```
 
-Running the emulator the the same directory
+Running the emulator in the same directory
 
 ```bash
 Chip8_Emulator <path to the ch8 rom>
@@ -37,3 +43,4 @@ Chip8_Emulator <path to the ch8 rom>
         └── ( class source files)
 
 ```
+This repo doesn't contain any Chip8 roms but can be downloaded from [Chip8Archive](https://github.com/JohnEarnest/chip8Archive/tree/master/roms) or [this](https://johnearnest.github.io/chip8Archive/).
