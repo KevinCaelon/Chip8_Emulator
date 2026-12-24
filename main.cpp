@@ -30,7 +30,7 @@ int main(const int argc, char *argv[]) {
   }
 
   auto roms = RomMetaData();
-  roms.Load(filepath);
+  // roms.Load(filepath);
 
   // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);

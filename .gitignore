@@ -5,3 +5,5 @@ Roms/
 debug/
 cmake-build-debug/
 python_api/__pycache__/
+
+.venv/
