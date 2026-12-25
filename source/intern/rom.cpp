@@ -8,47 +8,35 @@
 
 RomMetaData::RomMetaData()
 {
-    py::scoped_interpreter guard{};
-    py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
-
     this->primaryColor = 0x00000000;
     this->secondaryColor = 0xFFFFFFFF;
     this->tickrate = 1000;
 }
 
-void RomMetaData::Load(const std::string& rom_path)
+void RomMetaData::Load(const std::string rom_path)
 {
+    py::scoped_interpreter guard{};
+    py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
 
     // Calling function
     try
     {
-        // Import Python module
-        const py::object RomMetaDataLookup = py::module_::import("rom_metadata").attr("RomMetadataLookup")(rom_path);
+        const py::object RomMetaDataLookup = py::module_::import("rom_metadata").attr("RomMetaDataLookup")(rom_path);
 
-        const py::dict result = RomMetaDataLookup.attr("get_metadata")().cast<py::dict>();
+        const auto result = RomMetaDataLookup.attr("get_metadata")().cast<py::dict>();
 
         this->title = result["title"].cast<std::string>();
         this->description = result["description"].cast<std::string>();
+        this->tickrate = result["tickrate"].cast<uint32_t>();
 
-        if (result.contains("roms"))
+        if (result.contains("colors"))
         {
-            const py::dict roms = result["roms"].cast<py::dict>();
-            this->tickrate = roms.contains("tickrate") ? roms["tickrate"].cast<int>() : 1000;
+            const auto colors = result["colors"].cast<py::list>();
 
-            if (roms.contains("colors"))
-            {
-                const py::dict colors = roms["colors"].cast<py::dict>();
-
-                if (colors.contains("pixels"))
-                {
-                    const py::list pixels = colors["pixels"].cast<py::list>();
-
-                    const auto hex_base = pixels[0].cast<std::string>();
-                    const auto hex_secondary = pixels[1].cast<std::string>();
-                    this->primaryColor = (std::stoul(hex_base.substr(1), nullptr, 16) << 8) | 0xFF;
-                    this->secondaryColor = (std::stoul(hex_secondary.substr(1), nullptr, 16) << 8) | 0xFF;;
-                }
-            }
+            const auto hex_base = colors[0].cast<std::string>();
+            const auto hex_secondary = colors[1].cast<std::string>();
+            this->primaryColor = (std::stoul(hex_base.substr(1), nullptr, 16) << 8) | 0xFF;
+            this->secondaryColor = (std::stoul(hex_secondary.substr(1), nullptr, 16) << 8) | 0xFF;;
         }
 
     }

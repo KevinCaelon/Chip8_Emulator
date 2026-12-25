@@ -10,18 +10,24 @@ namespace py = pybind11;
 
 class RomMetaData
 {
+private:
+    enum QUIRKS
+    {
+        False,
+        True
+    };
 public:
     std::string title{};
     std::string description{};
     /**
      * The preferred number of cycles per frame to run the ROM at.
      */
-    int tickrate{};
+    uint32_t tickrate{};
     uint32_t primaryColor{};
     uint32_t secondaryColor{};
 
     explicit RomMetaData();
-    void Load(const std::string& rom_path);
+    void Load(const std::string rom_path);
 };
 
 

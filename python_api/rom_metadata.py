@@ -1,14 +1,14 @@
 import json
 import hashlib
 from pathlib import Path, PurePath
-# import typing
 
-class RomMetadataLookup:
+class RomMetaDataLookup:
     __currentDir = Path(__file__).parent.absolute()
     __rootDir = PurePath(__currentDir).parent
 
-    def __init__(self, rom_file: str):
+    def __init__(self, rom_file: str, tickrate: int = 1000):
         self.romFile = rom_file
+        self.default_tickrate = tickrate
 
     def __resolvePath(self, path: str) -> PurePath:
 
@@ -55,16 +55,13 @@ class RomMetadataLookup:
 
         rom: dict = data.get("roms").get(calculated_hash)
         if rom:
-            tickrate: int = int(rom.get("tickrate"))
-            if tickrate > 0:
-                cleaned_data["tickrate"] = tickrate
+            if rom.get("tickrate"):
+                cleaned_data["tickrate"]: int = int(rom["tickrate"])
+            else:
+                cleaned_data["tickrate"]: int = self.default_tickrate
 
-            colors: list[str] = rom.get("colors").get("pixels")
-            if len(colors) > 0:
-                cleaned_data["colors"] = colors
+            if rom.get("colors"):
+                if rom["colors"].get("pixels"):
+                    cleaned_data["colors"]: list[str] = rom["colors"]["pixels"]
 
         return cleaned_data
-
-
-tmp = RomMetadataLookup("Roms/dinorun.ch8")
-print(tmp.get_metadata())
