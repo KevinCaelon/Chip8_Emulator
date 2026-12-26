@@ -68,8 +68,8 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
         }
     }
 
-    error.message << "Loaded all the rom's metadata";
-    error.code = true;
+    error.message << "Loaded rom's metadata successfully";
+    error.code = Error::SUCCESS;
     return error;
 }
 
@@ -81,7 +81,7 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 {
     Error::Emulator_Error error{};
     error.message << "Successfully loaded quirks for the current platform.";
-    error.code = true;
+    error.code = Error::SUCCESS;
 
     for ( const std::string& platform : this->platforms)
     {
@@ -107,7 +107,7 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
     }
 
     error.message << "Platform quirks are not supported.";
-    error.code = false;
+    error.code = Error::FAILURE;
     return error;
 }
 

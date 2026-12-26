@@ -4,18 +4,22 @@
 
 #ifndef CHIP8_EMULATOR_ERROR_H
 #define CHIP8_EMULATOR_ERROR_H
-#include <exception>
-#include <string>
 #include <sstream>
 
 class Error
 {
-    public:
-        struct Emulator_Error
-        {
-            bool code;
-            std::stringstream message;
-        };
+public:
+    enum CODE
+    {
+        SUCCESS = true,
+        FAILURE = false,
+    };
+
+    struct Emulator_Error
+    {
+        CODE code;
+        std::stringstream message;
+    };
 };
 
 #endif //CHIP8_EMULATOR_ERROR_H

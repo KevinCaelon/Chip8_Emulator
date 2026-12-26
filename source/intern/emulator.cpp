@@ -14,15 +14,17 @@
  * @param filepath path of the file.
  * @return status of the operation.
  */
-bool Chip8::LoadRom(const std::string& filepath)
+emu_err Chip8::LoadRom(const std::string& filepath)
 {
+    emu_err error{};
 
     std::ifstream file(filepath, std::ios::binary | std::ios::ate);
 
     if (!file)
     {
-        std::cout << "Failed to open file: " << filepath << std::endl;
-        return false;
+        error.message << "Failed to open file: " << filepath;
+        error.code = Error::FAILURE;
+        return error;
     }
 
     if (file.is_open())
@@ -41,12 +43,14 @@ bool Chip8::LoadRom(const std::string& filepath)
         }
 
         delete[] buffer;
-        std::cout << "Loaded file: " << filepath << std::endl;
-        return true;
+        error.message << "Loaded file: " << filepath;
+        error.code = Error::SUCCESS;
+        return error;
     }
 
-    std::cout << "Could not open file: " << filepath << std::endl; // redundant
-    return false;
+    error.message << "Could not open file: " << filepath;
+    error.code = Error::FAILURE;
+    return error;
 }
 
 

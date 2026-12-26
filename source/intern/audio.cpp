@@ -11,7 +11,7 @@ emu_err Audio::Initialize()
     if (!SDL_Init(SDL_INIT_AUDIO))
     {
         error.message << "Couldn't Initialize Audio";
-        error.code = false;
+        error.code = Error::FAILURE;
         return error;
     }
 
@@ -22,14 +22,14 @@ emu_err Audio::Initialize()
     if (!stream)
     {
         error.message << "Couldn't Open Audio Device";
-        error.code = false;
+        error.code = Error::FAILURE;
         return error;
     }
 
     SDL_ResumeAudioStreamDevice(stream);
 
     error.message << "Audio Initialized successfully";
-    error.code = true;
+    error.code = Error::SUCCESS;
     return error;
 }
 
@@ -41,10 +41,10 @@ void Audio::PlayAudio()
         static float samples[256];
 
         /* generate a 440Hz pure tone */
-        for (int i = 0; i < SDL_arraysize(samples); i++) {
+        for (float & sample : samples) {
             constexpr int freq = 440;
             const float phase = this->current_sine_sample * freq / 8000.0f;
-            samples[i] = SDL_sinf(phase * 2 * SDL_PI_F);
+            sample = SDL_sinf(phase * 2 * SDL_PI_F);
             this->current_sine_sample++;
         }
 

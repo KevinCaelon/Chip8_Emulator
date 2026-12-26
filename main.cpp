@@ -18,7 +18,7 @@ int main(const int argc, char *argv[]) {
   if (argc != 2)
   {
     std::cerr << "Usage: " << argv[0] << " <file>" << std::endl;
-    std::exit(SDL_APP_FAILURE);
+    return 1;
   }
   std::string filepath = argv[1];
 
@@ -26,14 +26,15 @@ int main(const int argc, char *argv[]) {
   if (auto [code, message] = roms.LoadRomData(filepath); !code)
   {
     std::cerr << message.str() << std::endl << std::flush;
-    return code;
+    return 1;
   }
 
   // Emulator
   Chip8 chip8;
-  if (!chip8.LoadRom(filepath))
+  if (auto [code, message] = chip8.LoadRom(filepath); !code)
   {
-    return SDL_APP_FAILURE;
+    std::cerr << message.str() << std::endl << std::flush;
+    return 1;
   }
 
   // Display
@@ -42,7 +43,7 @@ int main(const int argc, char *argv[]) {
   if (auto[code, message] = platformDisplay.InitializeWindow("Chip-8 Emulator", "com.emulator.chip-8"); !code)
   {
     std::cerr << message.str() << std::endl << std::flush;
-    return code;
+    return 1;
   }
 
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
@@ -53,8 +54,8 @@ int main(const int argc, char *argv[]) {
 
   if (auto [code, message] = audio.Initialize(); !code)
   {
-    std::cerr << message.str() << std::endl;
-    return code;
+    std::cerr << message.str() << std::endl << std::flush;
+    return 1;
   }
 
   // Start game loop
