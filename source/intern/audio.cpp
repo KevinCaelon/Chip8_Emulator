@@ -4,12 +4,15 @@
 
 #include "../audio.h"
 
-bool Audio::Initialize()
+emu_err Audio::Initialize()
 {
+    emu_err error{};
+
     if (!SDL_Init(SDL_INIT_AUDIO))
     {
-        SDL_Log("Couldn't Initialize Audio");
-        return false;
+        error.message = "Couldn't Initialize Audio";
+        error.code = false;
+        return error;
     }
 
     this->audio_spec.channels = 1;
@@ -18,14 +21,18 @@ bool Audio::Initialize()
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &this->audio_spec, NULL, NULL);
     if (!stream)
     {
-        SDL_Log("Couldn't Open Audio Device");
-        return false;
+        error.message = "Couldn't Open Audio Device";
+        error.code = false;
+        return error;
     }
 
     SDL_ResumeAudioStreamDevice(stream);
 
-    return true;
+    error.message = "Audio Initialized successfully";
+    error.code = true;
+    return error;
 }
+
 
 void Audio::PlayAudio()
 {

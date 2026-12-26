@@ -6,6 +6,9 @@
 #define CHIP8_EMULATOR_AUDIO_H
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include "error.h"
+
+using emu_err = Error::Emulator_Error;
 
 class Audio
 {
@@ -15,13 +18,13 @@ private:
     SDL_AudioSpec audio_spec{};
 
 public:
-    Audio(const int sine_sample)
+    explicit Audio(const int sine_sample)
     {
         this->stream = NULL;
         current_sine_sample = sine_sample;
     }
 
-    bool Initialize();
+    emu_err Initialize();
     void PlayAudio();
 };
 

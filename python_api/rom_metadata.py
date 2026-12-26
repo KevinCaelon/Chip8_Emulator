@@ -72,5 +72,5 @@ class RomMetaDataLookup:
                 pass
         return cleaned_data
 
-tmp = RomMetaDataLookup("Roms/PONG2")
-print(tmp.get_rom_metadata())
+# tmp = RomMetaDataLookup("Roms/Tetris.ch8")
+# print(tmp.get_rom_metadata())

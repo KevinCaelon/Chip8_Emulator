@@ -50,9 +50,10 @@ int main(const int argc, char *argv[]) {
   // Audio
   auto audio = Audio(0);
 
-  if (!audio.Initialize())
+  if (auto [code, message] = audio.Initialize(); !code)
   {
-    return SDL_APP_FAILURE;
+    std::cerr << message << std::endl;
+    return code;
   }
 
   // Start game loop

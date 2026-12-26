@@ -68,6 +68,8 @@ Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
         }
     }
 
+    error.message = "Loaded all the rom's metadata";
+    error.code = true;
     return error;
 }
 
@@ -97,7 +99,7 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
             return error;
         }
 
-        if (platform == "moderChip8")
+        if (platform == "modernChip8")
         {
             setCurrentPlatform(platform);
             return error;
