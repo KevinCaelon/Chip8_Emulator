@@ -29,7 +29,7 @@ class RomMetaDataLookup:
 
         return hash_func.hexdigest()
 
-    def get_metadata(self):
+    def get_rom_metadata(self):
         # Opening hash file
         hash_path: PurePath = self.__resolvePath("database/sha1-hashes.json")
 
@@ -47,14 +47,17 @@ class RomMetaDataLookup:
         with open(program_file, 'r') as file:
             programs = json.load(file)
 
-        return self.__clean_data(programs[rom_index], calculated_hash)
+        return self.__clean_program_data(programs[rom_index], calculated_hash)
 
-    def __clean_data(self, data: dict, calculated_hash: str) -> dict:
+    def __clean_program_data(self, data: dict, calculated_hash: str) -> dict:
 
         cleaned_data: dict = {"title": data["title"], "description": data["description"], "release": data["release"]}
 
         rom: dict = data.get("roms").get(calculated_hash)
         if rom:
+
+            cleaned_data["platforms"]: list[str] = rom.get("platforms")
+
             if rom.get("tickrate"):
                 cleaned_data["tickrate"]: int = int(rom["tickrate"])
             else:
@@ -64,4 +67,10 @@ class RomMetaDataLookup:
                 if rom["colors"].get("pixels"):
                     cleaned_data["colors"]: list[str] = rom["colors"]["pixels"]
 
+            if rom.get("quirkyPlatforms"):
+                cleaned_data["quirkyPlatforms"] = rom["quirkyPlatforms"]
+                pass
         return cleaned_data
+
+tmp = RomMetaDataLookup("Roms/PONG2")
+print(tmp.get_rom_metadata())

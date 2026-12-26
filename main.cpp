@@ -19,18 +19,17 @@ int main(const int argc, char *argv[]) {
     std::cerr << "Usage: " << argv[0] << " <file>" << std::endl;
     std::exit(SDL_APP_FAILURE);
   }
+  std::string filepath = argv[1];
+
+  auto roms = RomMetaData();
+  roms.Load(filepath);
 
   // Emulator
   Chip8 chip8;
-
-  std::string filepath = argv[1];
   if (!chip8.LoadRom(filepath))
   {
     return SDL_APP_FAILURE;
   }
-
-  auto roms = RomMetaData();
-  roms.Load(filepath);
 
   // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -41,7 +40,7 @@ int main(const int argc, char *argv[]) {
   }
 
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
-  uint32_t buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
+  uint32_t video_buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
 
   // Audio
   auto audio = Audio(0);
@@ -78,8 +77,8 @@ int main(const int argc, char *argv[]) {
       previousTime = currentTime;
 
       chip8.TimeCycle();
-      platformDisplay.PixelToTexture(buffer, chip8.video, roms.primaryColor, roms.secondaryColor);
-      platformDisplay.Render(buffer, pixelPitch);
+      platformDisplay.PixelToTexture(video_buffer, chip8.video, roms.primaryColor, roms.secondaryColor);
+      platformDisplay.Render(video_buffer, pixelPitch);
 
       if (chip8.soundTimer > 0)
       {

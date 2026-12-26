@@ -11,12 +11,31 @@ namespace py = pybind11;
 class RomMetaData
 {
 private:
-    enum QUIRKS
+    struct QUIRK
     {
-        False,
-        True
+        std::string id;
+        bool default_behaviour;
     };
+
+    struct PLATFORM
+    {
+        std::string name;
+        QUIRK quirks[7];
+    };
+
 public:
+
+    // Dfault modern chip 8 quirks
+    QUIRK quirks[7] = {
+        {.id = "shift", .default_behaviour = false},
+        {.id = "memoryIncrementByX", .default_behaviour = false},
+        {.id = "memoryLeaveIUnchanged", .default_behaviour = false},
+        {.id = "wrap", .default_behaviour = false},
+        {.id = "jump", .default_behaviour = false},
+        {.id = "vblank",.default_behaviour = false},
+        {.id = "logic", .default_behaviour = false},
+    };
+
     std::string title{};
     std::string description{};
     /**
@@ -25,9 +44,15 @@ public:
     uint32_t tickrate{};
     uint32_t primaryColor{};
     uint32_t secondaryColor{};
+    std::vector<std::string> platforms{};
 
     explicit RomMetaData();
-    void Load(const std::string rom_path);
+    void Load(const std::string& rom_path);
+
+    bool LoadPlatformQuirk();
+
+    // prefer original chip8 if is in platform if not then modern if not again then close program with message
+    // load required platform quirk in Quirk and then use it when running opcodes.
 };
 
 
