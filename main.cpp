@@ -23,9 +23,9 @@ int main(const int argc, char *argv[]) {
   std::string filepath = argv[1];
 
   auto roms = RomMetaData();
-  if (auto [code, message] = roms.Load(filepath); !code)
+  if (auto [code, message] = roms.LoadRomData(filepath); !code)
   {
-    std::cerr << message << std::endl;
+    std::cerr << message.str() << std::endl << std::flush;
     return code;
   }
 
@@ -39,9 +39,10 @@ int main(const int argc, char *argv[]) {
   // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-  if (!platformDisplay.InitializeWindow("Chip-8 Emulator", "com.emulator.chip-8"))
+  if (auto[code, message] = platformDisplay.InitializeWindow("Chip-8 Emulator", "com.emulator.chip-8"); !code)
   {
-   return SDL_APP_FAILURE;
+    std::cerr << message.str() << std::endl << std::flush;
+    return code;
   }
 
   constexpr int pixelPitch = WINDOW_WIDTH * sizeof(uint32_t);
@@ -52,7 +53,7 @@ int main(const int argc, char *argv[]) {
 
   if (auto [code, message] = audio.Initialize(); !code)
   {
-    std::cerr << message << std::endl;
+    std::cerr << message.str() << std::endl;
     return code;
   }
 

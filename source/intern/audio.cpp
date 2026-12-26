@@ -10,7 +10,7 @@ emu_err Audio::Initialize()
 
     if (!SDL_Init(SDL_INIT_AUDIO))
     {
-        error.message = "Couldn't Initialize Audio";
+        error.message << "Couldn't Initialize Audio";
         error.code = false;
         return error;
     }
@@ -21,14 +21,14 @@ emu_err Audio::Initialize()
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &this->audio_spec, NULL, NULL);
     if (!stream)
     {
-        error.message = "Couldn't Open Audio Device";
+        error.message << "Couldn't Open Audio Device";
         error.code = false;
         return error;
     }
 
     SDL_ResumeAudioStreamDevice(stream);
 
-    error.message = "Audio Initialized successfully";
+    error.message << "Audio Initialized successfully";
     error.code = true;
     return error;
 }

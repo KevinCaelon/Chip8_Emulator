@@ -49,7 +49,7 @@ public:
     std::string currentPlatform{};
 
     explicit RomMetaData();
-    Error::Emulator_Error Load(const std::string& rom_path);
+    Error::Emulator_Error LoadRomData(const std::string& rom_path);
 
     Error::Emulator_Error LoadPlatformQuirk();
 

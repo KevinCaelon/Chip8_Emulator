@@ -5,9 +5,12 @@
 #ifndef CHIP8_EMULATOR_WINDOW_H
 #define CHIP8_EMULATOR_WINDOW_H
 
-#include <bits/basic_string.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <sstream>
+#include "error.h"
+
+using emu_err = Error::Emulator_Error;
 
 class Display
 {
@@ -36,7 +39,7 @@ class Display
             SDL_Quit();
         }
 
-    bool InitializeWindow(const std::string& appname, const std::string& appidentifier);
+    emu_err InitializeWindow(const std::string& appname, const std::string& appidentifier);
 
     void Render(uint32_t buffer[], int pitch) const;
 

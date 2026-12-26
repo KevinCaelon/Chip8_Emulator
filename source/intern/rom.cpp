@@ -13,7 +13,7 @@ RomMetaData::RomMetaData()
     this->tickrate = 1000;
 }
 
-Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
+Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
 {
     Error::Emulator_Error error{};
 
@@ -43,7 +43,7 @@ Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
 
         auto rom_platforms = result["platforms"].cast<py::list>();
 
-        // Get all the supported platform for the romm
+        // Get all the supported platform for the rom
         for (py::handle rom_platform : rom_platforms)
         {
             this->platforms.push_back(rom_platform.cast<std::string>());
@@ -51,7 +51,7 @@ Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
 
         if (auto [code, message] = LoadPlatformQuirk(); !code)
         {
-            error.message = message;
+            error.message << message.str();
             error.code = code;
             return error;
         }
@@ -68,7 +68,7 @@ Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
         }
     }
 
-    error.message = "Loaded all the rom's metadata";
+    error.message << "Loaded all the rom's metadata";
     error.code = true;
     return error;
 }
@@ -80,7 +80,7 @@ Error::Emulator_Error RomMetaData::Load(const std::string& rom_path)
 Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 {
     Error::Emulator_Error error{};
-    error.message = "Successfully loaded quirks for the current platform.";
+    error.message << "Successfully loaded quirks for the current platform.";
     error.code = true;
 
     for ( const std::string& platform : this->platforms)
@@ -106,7 +106,7 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
         }
     }
 
-    error.message = "Platform quirks are not supported.";
+    error.message << "Platform quirks are not supported.";
     error.code = false;
     return error;
 }

@@ -6,6 +6,7 @@
 #define CHIP8_EMULATOR_ERROR_H
 #include <exception>
 #include <string>
+#include <sstream>
 
 class Error
 {
@@ -13,7 +14,7 @@ class Error
         struct Emulator_Error
         {
             bool code;
-            std::string message;
+            std::stringstream message;
         };
 };
 
