@@ -25,42 +25,46 @@ Display::Display(const int width, const int height, const int logWidth, const in
  * @param appidentifier A unique string in reverse-domain format that identifies this app ("com.example.mygame2").
  * @return
  */
-bool Display::InitializeWindow(const std::string& appname, const std::string& appidentifier)
+emu_err Display::InitializeWindow(const std::string& appname, const std::string& appidentifier)
 {
-    int initSuccess = true;
+    emu_err error{};
 
     // Create a Window
     SDL_SetAppMetadata(appname.c_str(), "1.0", appidentifier.c_str());
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
     {
-        SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
-        initSuccess = false;
+        error.message << "Couldn't initialize SDL: \n" << SDL_GetError();
+        error.code = Error::FAILURE;
+        return error;
     }
 
     if (!SDL_CreateWindowAndRenderer("Chip-8 Emulator", this->WindowWidth, this->WindowHeight,
         SDL_WINDOW_RESIZABLE, &this->Window, &this->Renderer))
     {
-        SDL_Log("Couldn't create window and renderer: %s", SDL_GetError());
-        initSuccess = false;
+        error.message << "Couldn't create window and renderer: \n" << SDL_GetError();
+        error.code = Error::FAILURE;
+        return error;
     }
 
     if (!SDL_SetRenderLogicalPresentation(this->Renderer, this->LogicalWidth,this->LogicalHeight, SDL_LOGICAL_PRESENTATION_LETTERBOX))
     {
-        SDL_Log("Couldn't set logical presentation: %s", SDL_GetError());
-        initSuccess = false;
+        error.message << "Couldn't set logical presentation: \n" << SDL_GetError();
+        error.code = Error::FAILURE;
     }
 
     this->Texture = SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, this->LogicalWidth, this->LogicalHeight);
     if (!this->Texture)
     {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        initSuccess = false;
+        error.message << "Couldn't create texture: \n" << SDL_GetError();
+        error.code = Error::FAILURE;
     }
 
     SDL_SetTextureScaleMode(this->Texture, SDL_SCALEMODE_NEAREST);
 
-    return initSuccess;
+    error.message << "Window initialized successfully";
+    error.code = Error::SUCCESS;
+    return error;
 }
 
 

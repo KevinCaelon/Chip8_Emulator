@@ -16,8 +16,8 @@ sudo dnf install pybind11-devel SDL3-devel
 
 Create a new directory name debug and change into it
 ```bash
-mkdir debug
-cd debug
+mkdir build
+cd build
 ```
 
 Build the executable using make
@@ -26,21 +26,22 @@ cmake ..
 make
 ```
 
-Running the emulator in the same directory
+Running emulator from the same directory
 
 ```bash
-Chip8_Emulator <path to the ch8 rom>
+./Chip8_Emulator <path to the ch8 rom>
 ```
 
 ### File structure
 ```
 .
 ├── main.cpp (entry point)
-├── README.md
+├── roms (place your roms here)
+├── python_api (python api for emulator)
 └── source 
     ├─── (class header files)
     └── intern 
         └── ( class source files)
 
 ```
-This repo doesn't contain any Chip8 roms but can be downloaded from [Chip8Archive](https://github.com/JohnEarnest/chip8Archive/tree/master/roms) or [this](https://johnearnest.github.io/chip8Archive/).
+This repo doesn't contain any Chip8 rom but can be downloaded from [Chip8Archive](https://github.com/JohnEarnest/chip8Archive/tree/master/roms) or [this](https://johnearnest.github.io/chip8Archive/).

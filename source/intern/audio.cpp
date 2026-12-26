@@ -4,12 +4,15 @@
 
 #include "../audio.h"
 
-bool Audio::Initialize()
+emu_err Audio::Initialize()
 {
+    emu_err error{};
+
     if (!SDL_Init(SDL_INIT_AUDIO))
     {
-        SDL_Log("Couldn't Initialize Audio");
-        return false;
+        error.message << "Couldn't Initialize Audio";
+        error.code = Error::FAILURE;
+        return error;
     }
 
     this->audio_spec.channels = 1;
@@ -18,14 +21,18 @@ bool Audio::Initialize()
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &this->audio_spec, NULL, NULL);
     if (!stream)
     {
-        SDL_Log("Couldn't Open Audio Device");
-        return false;
+        error.message << "Couldn't Open Audio Device";
+        error.code = Error::FAILURE;
+        return error;
     }
 
     SDL_ResumeAudioStreamDevice(stream);
 
-    return true;
+    error.message << "Audio Initialized successfully";
+    error.code = Error::SUCCESS;
+    return error;
 }
+
 
 void Audio::PlayAudio()
 {
@@ -34,10 +41,10 @@ void Audio::PlayAudio()
         static float samples[256];
 
         /* generate a 440Hz pure tone */
-        for (int i = 0; i < SDL_arraysize(samples); i++) {
+        for (float & sample : samples) {
             constexpr int freq = 440;
             const float phase = this->current_sine_sample * freq / 8000.0f;
-            samples[i] = SDL_sinf(phase * 2 * SDL_PI_F);
+            sample = SDL_sinf(phase * 2 * SDL_PI_F);
             this->current_sine_sample++;
         }
 

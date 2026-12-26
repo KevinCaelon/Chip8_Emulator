@@ -9,6 +9,11 @@
 #include <cstdint>
 #include <random>
 #include <string>
+#include <sstream>
+
+#include "error.h"
+
+using emu_err = Error::Emulator_Error;
 
 class Chip8
 {
@@ -36,7 +41,6 @@ public:
     uint8_t delayTimer;
     uint8_t soundTimer;
     uint8_t keypad[16]{};
-	// uint8_t key{};
     bool video[32][64]{};
     uint16_t opcode{};
 
@@ -142,7 +146,7 @@ public:
 	~Chip8()
     = default;
 
-    bool LoadRom(const std::string& filepath);
+    emu_err LoadRom(const std::string& filepath);
 
     uint8_t RandomNumberGenerator();
     void OP_00E0();

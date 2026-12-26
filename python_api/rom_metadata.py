@@ -71,6 +71,3 @@ class RomMetaDataLookup:
                 cleaned_data["quirkyPlatforms"] = rom["quirkyPlatforms"]
                 pass
         return cleaned_data
-
-tmp = RomMetaDataLookup("Roms/PONG2")
-print(tmp.get_rom_metadata())

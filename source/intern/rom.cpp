@@ -13,8 +13,10 @@ RomMetaData::RomMetaData()
     this->tickrate = 1000;
 }
 
-void RomMetaData::Load(const std::string& rom_path)
+Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
 {
+    Error::Emulator_Error error{};
+
     py::scoped_interpreter guard{};
     py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
 
@@ -41,15 +43,18 @@ void RomMetaData::Load(const std::string& rom_path)
 
         auto rom_platforms = result["platforms"].cast<py::list>();
 
+        // Get all the supported platform for the rom
         for (py::handle rom_platform : rom_platforms)
         {
             this->platforms.push_back(rom_platform.cast<std::string>());
         }
 
-        if (!this->LoadPlatformQuirk())
+        if (auto [code, message] = LoadPlatformQuirk(); !code)
         {
-            return;
-        };
+            error.message << message.str();
+            error.code = code;
+            return error;
+        }
 
     }
     catch (py::error_already_set &e)
@@ -62,14 +67,22 @@ void RomMetaData::Load(const std::string& rom_path)
             throw;
         }
     }
+
+    error.message << "Loaded rom's metadata successfully";
+    error.code = Error::SUCCESS;
+    return error;
 }
 
 
 /**
- * Load rom specific platform quirks
+ * Load rom specific platform quirks and set current platfrom
  */
-bool RomMetaData::LoadPlatformQuirk()
+Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 {
+    Error::Emulator_Error error{};
+    error.message << "Successfully loaded quirks for the current platform.";
+    error.code = Error::SUCCESS;
+
     for ( const std::string& platform : this->platforms)
     {
         if (platform == "originalChip8")
@@ -81,9 +94,29 @@ bool RomMetaData::LoadPlatformQuirk()
             this->quirks[4].default_behaviour = false;
             this->quirks[5].default_behaviour = true;
             this->quirks[6].default_behaviour = true;
-            return true;
+
+            setCurrentPlatform(platform);
+            return error;
+        }
+
+        if (platform == "modernChip8")
+        {
+            setCurrentPlatform(platform);
+            return error;
         }
     }
 
-    return false;
+    error.message << "Platform quirks are not supported.";
+    error.code = Error::FAILURE;
+    return error;
+}
+
+
+/**
+ * Sets the current platform
+ * @param platform string representation of emulator platform
+ */
+void RomMetaData::setCurrentPlatform(const std::string& platform)
+{
+    this->currentPlatform = platform;
 }
