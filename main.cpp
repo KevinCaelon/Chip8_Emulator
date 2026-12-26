@@ -6,6 +6,7 @@
 #include "source/emulator.h"
 #include "source/rom.h"
 #include "source/window.h"
+#include "source/error.h"
 
 #define WINDOW_WIDTH 64
 #define WINDOW_HEIGHT 32
@@ -22,7 +23,11 @@ int main(const int argc, char *argv[]) {
   std::string filepath = argv[1];
 
   auto roms = RomMetaData();
-  roms.Load(filepath);
+  if (auto [code, message] = roms.Load(filepath); !code)
+  {
+    std::cerr << message << std::endl;
+    return code;
+  }
 
   // Emulator
   Chip8 chip8;

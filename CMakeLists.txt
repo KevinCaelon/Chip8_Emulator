@@ -17,6 +17,7 @@ add_executable(
         source/audio.h
         source/intern/rom.cpp
         source/rom.h
+        source/error.h
 
 )
 

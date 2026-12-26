@@ -5,6 +5,7 @@
 #ifndef CHIP8_EMULATOR_API_H
 #define CHIP8_EMULATOR_API_H
 #include <pybind11/embed.h>
+#include "error.h"
 
 namespace py = pybind11;
 
@@ -45,11 +46,14 @@ public:
     uint32_t primaryColor{};
     uint32_t secondaryColor{};
     std::vector<std::string> platforms{};
+    std::string currentPlatform{};
 
     explicit RomMetaData();
-    void Load(const std::string& rom_path);
+    Error::Emulator_Error Load(const std::string& rom_path);
 
-    bool LoadPlatformQuirk();
+    Error::Emulator_Error LoadPlatformQuirk();
+
+    void setCurrentPlatform(const std::string& platform);
 
     // prefer original chip8 if is in platform if not then modern if not again then close program with message
     // load required platform quirk in Quirk and then use it when running opcodes.
