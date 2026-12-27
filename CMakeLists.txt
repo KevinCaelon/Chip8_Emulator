@@ -9,8 +9,8 @@ find_package(pybind11 CONFIG REQUIRED)
 
 add_executable(
         Chip8_Emulator main.cpp
-        source/intern/window.cpp
-        source/window.h
+        source/intern/display.cpp
+        source/display.h
         source/intern/emulator.cpp
         source/emulator.h
         source/intern/audio.cpp

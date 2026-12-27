@@ -1,7 +1,7 @@
 //
 // Created by kevin on 12/10/26.
 
-#include "../window.h"
+#include "../display.h"
 
 #include <iostream>
 

@@ -5,7 +5,7 @@
 #include "source/audio.h"
 #include "source/emulator.h"
 #include "source/rom.h"
-#include "source/window.h"
+#include "source/display.h"
 #include "source/error.h"
 
 #define WINDOW_WIDTH 64
@@ -22,8 +22,8 @@ int main(const int argc, char *argv[]) {
   }
   std::string filepath = argv[1];
 
-  auto roms = RomMetaData();
-  if (auto [code, message] = roms.LoadRomData(filepath); !code)
+  auto rom_meta_data = RomMetaData();
+  if (auto [code, message] = rom_meta_data.LoadRomData(filepath); !code)
   {
     std::cerr << message.str() << std::endl << std::flush;
     return 1;
@@ -50,9 +50,9 @@ int main(const int argc, char *argv[]) {
   uint32_t video_buffer[WINDOW_WIDTH * WINDOW_HEIGHT];
 
   // Audio
-  auto audio = Audio(0);
+  auto platform_audio = Audio(0);
 
-  if (auto [code, message] = audio.Initialize(); !code)
+  if (auto [code, message] = platform_audio.Initialize(); !code)
   {
     std::cerr << message.str() << std::endl << std::flush;
     return 1;
@@ -85,12 +85,12 @@ int main(const int argc, char *argv[]) {
       previousTime = currentTime;
 
       chip8.TimeCycle();
-      platformDisplay.PixelToTexture(video_buffer, chip8.video, roms.primaryColor, roms.secondaryColor);
+      platformDisplay.PixelToTexture(video_buffer, chip8.video, rom_meta_data.primaryColor, rom_meta_data.secondaryColor);
       platformDisplay.Render(video_buffer, pixelPitch);
 
       if (chip8.soundTimer > 0)
       {
-        audio.PlayAudio();
+        platform_audio.PlayAudio();
       }
     }
 
