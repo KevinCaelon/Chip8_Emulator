@@ -99,8 +99,3 @@ class RomMetaDataLookup:
                 pass
 
         return cleaned_data
-
-
-if __name__ == "__main__":
-    rmd = RomMetaDataLookup("Roms/tick.ch8")
-    print(rmd.get_rom_metadata())

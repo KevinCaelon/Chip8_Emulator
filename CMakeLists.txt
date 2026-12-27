@@ -8,7 +8,8 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 CONFIG REQUIRED)
 
 add_executable(
-        Chip8_Emulator main.cpp
+        Chip8_Emulator
+        main.cpp
         source/intern/display.cpp
         source/display.h
         source/intern/emulator.cpp
@@ -18,7 +19,6 @@ add_executable(
         source/intern/rom.cpp
         source/rom.h
         source/error.h
-
 )
 
 target_link_libraries(Chip8_Emulator PRIVATE SDL3::SDL3 pybind11::embed Python3::Python)
