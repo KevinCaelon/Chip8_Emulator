@@ -1,0 +1,8 @@
+{
+  "title": "Tick",
+  "description": "Rhythm one button game for Chip-8",
+  "release": "2026-08-11",
+  "platforms": ["modernChip8"],
+  "tickrate": 12,
+  "colors": ["#1e1e1e", "#7bff00"]
+}

@@ -8,8 +8,10 @@ class RomMetaDataLookup:
 
 
     def __init__(self, rom_file: str, tickrate: int = 1000):
-        self.romFile = rom_file
-        self.default_tickrate = tickrate
+        self.romFile: str = rom_file
+        self.hash_path: PurePath = self.__resolvePath("database/sha1-hashes.json")
+        self.program_file: PurePath = self.__resolvePath("database/programs.json")
+        self.default_tickrate: int = tickrate
 
 
     def __resolvePath(self, path: str) -> PurePath:
@@ -63,15 +65,13 @@ class RomMetaDataLookup:
         """Get all the required rom's metadata"""
 
         # Opening hash file
-        hash_path: PurePath = self.__resolvePath("database/sha1-hashes.json")
-        hashes_data = self.__get_json_data(hash_path)
+        hashes_data = self.__get_json_data(self.hash_path)
         # Calculating hash
         rom_path: PurePath = self.__resolvePath(self.romFile)
         computed_hash = self.computeFileHash(rom_path)
         # Getting rom data
-        program_file: PurePath = self.__resolvePath("database/programs.json")
         rom_index = hashes_data.get(computed_hash)
-        programs = self.__get_json_data(program_file)
+        programs = self.__get_json_data(self.program_file)
 
         return self.__clean_program_data(programs[rom_index], computed_hash)
 
@@ -102,5 +102,5 @@ class RomMetaDataLookup:
 
 
 if __name__ == "__main__":
-    rmd = RomMetaDataLookup("Roms/Tetris.ch8")
+    rmd = RomMetaDataLookup("Roms/tick.ch8")
     print(rmd.get_rom_metadata())
