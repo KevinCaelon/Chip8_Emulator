@@ -458,6 +458,7 @@ void Chip8::OP_FX0A()
         if (keypad[i])
         {
             registers[VX] = i;
+            return;
         }
     }
 

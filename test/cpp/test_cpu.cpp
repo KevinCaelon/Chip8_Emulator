@@ -311,7 +311,7 @@ TEST_F(EmulatorTest, OP_8XY7TestWhenNoUnderflow)
 
 TEST_F(EmulatorTest, OP_8XYETest)
 {
-    emulator->opcode = 0x83A6u;
+    emulator->opcode = 0x83AEu;
     emulator->registers[0x3u] = 0xFFu;
 
     emulator->OP_8XYE();
@@ -373,10 +373,229 @@ TEST_F(EmulatorTest, OP_CXNNTest)
 
     emulator->OP_CXNN();
 
-    EXPECT_GE(emulator->registers[0xAu], 0x0u);
-    EXPECT_LE(emulator->registers[0xAu], 0xFFu);
+    EXPECT_EQ(emulator->registers[0xAu] & ~0x67u, 0u);
 }
 
+TEST_F(EmulatorTest, OP_DXYNTestDrawsSpriteAndPreservesIndex)
+{
+    emulator->opcode = 0xD121u;
+    emulator->registers[0x1u] = 10;
+    emulator->registers[0x2u] = 5;
+    emulator->index = 0x300u;
+    emulator->memory[emulator->index] = 0xB0u;
+
+    emulator->OP_DXYN();
+
+    EXPECT_TRUE(emulator->video[5][10]);
+    EXPECT_FALSE(emulator->video[5][11]);
+    EXPECT_TRUE(emulator->video[5][12]);
+    EXPECT_TRUE(emulator->video[5][13]);
+    EXPECT_FALSE(emulator->video[5][14]);
+    EXPECT_EQ(emulator->registers[0xFu], 0);
+    EXPECT_EQ(emulator->index, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_DXYNTestSetsCollisionFlagWhenPixelIsCleared)
+{
+    emulator->opcode = 0xD121u;
+    emulator->registers[0x1u] = 10;
+    emulator->registers[0x2u] = 5;
+    emulator->index = 0x300u;
+    emulator->memory[emulator->index] = 0x80u;
+    emulator->video[5][10] = true;
+
+    emulator->OP_DXYN();
+
+    EXPECT_FALSE(emulator->video[5][10]);
+    EXPECT_EQ(emulator->registers[0xFu], 1);
+}
+
+TEST_F(EmulatorTest, OP_DXYNTestClipsSpriteAtScreenEdges)
+{
+    emulator->opcode = 0xD121u;
+    emulator->registers[0x1u] = 63;
+    emulator->registers[0x2u] = 31;
+    emulator->index = 0x300u;
+    emulator->memory[emulator->index] = 0xC0u;
+    emulator->memory[emulator->index + 1] = 0x80u;
+
+    emulator->OP_DXYN();
+
+    EXPECT_TRUE(emulator->video[31][63]);
+    EXPECT_EQ(emulator->registers[0xFu], 0);
+    EXPECT_EQ(emulator->index, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_EX9ETestSkipsWhenKeyIsPressed)
+{
+    emulator->opcode = 0xE19Eu;
+    emulator->registers[0x1u] = 0x1Au;
+    emulator->keypad[0xAu] = 1;
+    emulator->pc = 0x300u;
+
+    emulator->OP_EX9E();
+
+    EXPECT_EQ(emulator->pc, 0x302u);
+}
+
+TEST_F(EmulatorTest, OP_EX9ETestDoesNotSkipWhenKeyIsNotPressed)
+{
+    emulator->opcode = 0xE19Eu;
+    emulator->registers[0x1u] = 0x0Au;
+    emulator->pc = 0x300u;
+
+    emulator->OP_EX9E();
+
+    EXPECT_EQ(emulator->pc, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_EXA1TestSkipsWhenKeyIsNotPressed)
+{
+    emulator->opcode = 0xE1A1u;
+    emulator->registers[0x1u] = 0x0Au;
+    emulator->pc = 0x300u;
+
+    emulator->OP_EXA1();
+
+    EXPECT_EQ(emulator->pc, 0x302u);
+}
+
+TEST_F(EmulatorTest, OP_EXA1TestDoesNotSkipWhenKeyIsPressed)
+{
+    emulator->opcode = 0xE1A1u;
+    emulator->registers[0x1u] = 0x0Au;
+    emulator->keypad[0xAu] = 1;
+    emulator->pc = 0x300u;
+
+    emulator->OP_EXA1();
+
+    EXPECT_EQ(emulator->pc, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_FX07TestCopiesDelayTimerToRegister)
+{
+    emulator->opcode = 0xF507u;
+    emulator->delayTimer = 0x7Bu;
+
+    emulator->OP_FX07();
+
+    EXPECT_EQ(emulator->registers[0x5u], 0x7Bu);
+}
+
+TEST_F(EmulatorTest, OP_FX0ATestStoresPressedKeyAndRepeatsInstruction)
+{
+    emulator->opcode = 0xF50Au;
+    emulator->keypad[0xAu] = 1;
+    emulator->pc = 0x302u;
+
+    emulator->OP_FX0A();
+
+    EXPECT_EQ(emulator->registers[0x5u], 0x0Au);
+    EXPECT_EQ(emulator->pc, 0x302u);
+}
+
+TEST_F(EmulatorTest, OP_FX0ATestRepeatsInstructionWhenNoKeyIsPressed)
+{
+    emulator->opcode = 0xF50Au;
+    emulator->pc = 0x302u;
+
+    emulator->OP_FX0A();
+
+    EXPECT_EQ(emulator->pc, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_FX15TestCopiesRegisterToDelayTimer)
+{
+    emulator->opcode = 0xF515u;
+    emulator->registers[0x5u] = 0x37u;
+
+    emulator->OP_FX15();
+
+    EXPECT_EQ(emulator->delayTimer, 0x37u);
+}
+
+TEST_F(EmulatorTest, OP_FX18TestCopiesRegisterToSoundTimer)
+{
+    emulator->opcode = 0xF518u;
+    emulator->registers[0x5u] = 0x49u;
+
+    emulator->OP_FX18();
+
+    EXPECT_EQ(emulator->soundTimer, 0x49u);
+}
+
+TEST_F(EmulatorTest, OP_FX1ETestAddsRegisterToIndexWithoutChangingFlag)
+{
+    emulator->opcode = 0xF51Eu;
+    emulator->index = 0x300u;
+    emulator->registers[0x5u] = 0x24u;
+    emulator->registers[0xFu] = 0xA5u;
+
+    emulator->OP_FX1E();
+
+    EXPECT_EQ(emulator->index, 0x324u);
+    EXPECT_EQ(emulator->registers[0xFu], 0xA5u);
+}
+
+TEST_F(EmulatorTest, OP_FX29TestSelectsFontForLowNibble)
+{
+    emulator->opcode = 0xF529u;
+    emulator->registers[0x5u] = 0x1Bu;
+
+    emulator->OP_FX29();
+
+    EXPECT_EQ(emulator->index, emulator->FontStartAddress + 0x0Bu * 5u);
+}
+
+TEST_F(EmulatorTest, OP_FX33TestStoresBinaryCodedDecimalDigits)
+{
+    emulator->opcode = 0xF533u;
+    emulator->registers[0x5u] = 231;
+    emulator->index = 0x300u;
+
+    emulator->OP_FX33();
+
+    EXPECT_EQ(emulator->memory[0x300u], 2);
+    EXPECT_EQ(emulator->memory[0x301u], 3);
+    EXPECT_EQ(emulator->memory[0x302u], 1);
+    EXPECT_EQ(emulator->index, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_FX55TestStoresRegistersThroughXWithoutChangingIndex)
+{
+    emulator->opcode = 0xF255u;
+    emulator->index = 0x300u;
+    emulator->registers[0] = 0x12u;
+    emulator->registers[1] = 0x34u;
+    emulator->registers[2] = 0x56u;
+    emulator->memory[0x303u] = 0xA5u;
+
+    emulator->OP_FX55();
+
+    EXPECT_EQ(emulator->memory[0x300u], 0x12u);
+    EXPECT_EQ(emulator->memory[0x301u], 0x34u);
+    EXPECT_EQ(emulator->memory[0x302u], 0x56u);
+    EXPECT_EQ(emulator->memory[0x303u], 0xA5u);
+    EXPECT_EQ(emulator->index, 0x300u);
+}
+
+TEST_F(EmulatorTest, OP_FX65TestLoadsRegistersThroughXWithoutChangingIndex)
+{
+    emulator->opcode = 0xF265u;
+    emulator->index = 0x300u;
+    emulator->memory[0x300u] = 0x12u;
+    emulator->memory[0x301u] = 0x34u;
+    emulator->memory[0x302u] = 0x56u;
+    emulator->registers[3] = 0xA5u;
+
+    emulator->OP_FX65();
+
+    EXPECT_EQ(emulator->registers[0], 0x12u);
+    EXPECT_EQ(emulator->registers[1], 0x34u);
+    EXPECT_EQ(emulator->registers[2], 0x56u);
+    EXPECT_EQ(emulator->registers[3], 0xA5u);
+    EXPECT_EQ(emulator->index, 0x300u);
+}
 
 
 
