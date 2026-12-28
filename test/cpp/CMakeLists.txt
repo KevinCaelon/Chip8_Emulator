@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 4.3)
-project(chip8_tests)
+project(chip8_tests LANGUAGES CXX)
+enable_testing()
 find_package(GTest REQUIRED)
 
 add_executable(
         chip8_tests
-        test_main.cpp
+        test_cpu.cpp
+        test_cycles.cpp
         ../../source/intern/emulator.cpp
         ../../source/emulator.h
 )
