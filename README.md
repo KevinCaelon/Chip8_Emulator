@@ -44,13 +44,11 @@ Running emulator from the same directory
 ## File structure
 ```
 .
-├── main.cpp (entry point)
-├── roms (place your roms here)
-├── python_api (python api for emulator)
-└── source 
-    ├─── (class header files)
-    └── intern 
-        └── ( class source files)
+├── main.cpp        entry point for emulator
+├── roms            place your roms here
+├── python_api      python api for emulator
+└── source          store cpp headers
+    └── intern      class source files (.cpp)
 
 ```
 

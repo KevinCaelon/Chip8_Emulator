@@ -23,7 +23,7 @@ class TestClass:
 
         return result
 
-    def test_computeHashFileHash(self, rom_meta_data_lookup):
+    def test_compute_file_hash(self, rom_meta_data_lookup):
 
         rom_path = Path(__file__).parent / "assets" / "tick.ch8"
         assert rom_meta_data_lookup.computeFileHash(rom_path) == "3d81c0462c722c2d8a79f6e1b571e9aa21d36b1f"
@@ -37,7 +37,7 @@ class TestClass:
             rom_meta_data_lookup.computeFileHash(rom_path)
 
 
-    def test_resolvePath(self, rom_meta_data_lookup):
+    def test_resolve_path(self, rom_meta_data_lookup):
 
         rom_path = "test/python/assets/tick.ch8"
         assert rom_meta_data_lookup._RomMetaDataLookup__resolvePath(rom_path) == PurePath( Path(__file__).parent, "assets", "tick.ch8")
@@ -52,6 +52,15 @@ class TestClass:
 
         file_path: PurePath = Path(__file__).parent / "assets" / "dummy.json"
         assert rom_meta_data_lookup._RomMetaDataLookup__get_json_data(file_path) == result
+
+        with pytest.raises(FileNotFoundError):
+            file_path = Path(__file__).parent / "assets" / "file.json"
+            rom_meta_data_lookup._RomMetaDataLookup__get_json_data(file_path)
+
+        with pytest.raises(IsADirectoryError):
+            file_path = Path(__file__).parent / "assets"
+            rom_meta_data_lookup._RomMetaDataLookup__get_json_data(file_path)
+
 
 
     def test_clean_program_data(self, rom_meta_data_lookup, result):
