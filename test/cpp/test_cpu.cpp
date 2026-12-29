@@ -590,7 +590,7 @@ TEST_F(EmulatorTest, OP_FX65TestLoadsRegistersThroughXWithoutChangingIndex)
     EXPECT_EQ(emulator->registers[1], 0x34u);
     EXPECT_EQ(emulator->registers[2], 0x56u);
     EXPECT_EQ(emulator->registers[3], 0xA5u);
-    EXPECT_EQ(emulator->index, 0x300u);
+    EXPECT_EQ(emulator->index, 0x300u) << "Index should remain unchanged";
 }
 
 

@@ -1,49 +1,60 @@
 #include <gtest/gtest.h>
 #include "emulator.h"
 
-TEST(EmulatorTimerTest, SoundTimerTestWhenTimerIsNotZero)
+namespace
 {
-    Chip8 chip8;
+    struct EmulatorTimerTest: testing::Test
+    {
+        Chip8* emulator{};
 
-    chip8.soundTimer = 10;
+        EmulatorTimerTest()
+        {
+            emulator = new Chip8();
+        }
 
-    chip8.TimeCycle();
+        ~EmulatorTimerTest() override
+        {
+            delete emulator;
+        }
+    };
+}
 
-    EXPECT_EQ(chip8.soundTimer, 9);
+TEST_F(EmulatorTimerTest, SoundTimerTestWhenTimerIsNotZero)
+{
+
+    emulator->soundTimer = 10;
+
+    emulator->TimeCycle();
+
+    EXPECT_EQ(emulator->soundTimer, 9) << "Doesn't reduces sound timer";
 }
 
 
-TEST(EmulatorTimerTest, SoundTimerTestWhenTimerIsZero)
+TEST_F(EmulatorTimerTest, SoundTimerTestWhenTimerIsZero)
 {
-    Chip8 chip8;
+    emulator->soundTimer = 0;
 
-    chip8.soundTimer = 0;
+    emulator->TimeCycle();
 
-    chip8.TimeCycle();
-
-    EXPECT_EQ(chip8.soundTimer, 0);
+    EXPECT_EQ(emulator->soundTimer, 0) << "Reduces sound timer when timer is zero";
 }
 
 
-TEST(EmulatorTimerTest, DelayTimerTestWhenTimerIsNotZero)
+TEST_F(EmulatorTimerTest, DelayTimerTestWhenTimerIsNotZero)
 {
-    Chip8 chip8;
+    emulator->delayTimer = 10;
 
-    chip8.delayTimer = 10;
+    emulator->TimeCycle();
 
-    chip8.TimeCycle();
-
-    EXPECT_EQ(chip8.delayTimer, 9);
+    EXPECT_EQ(emulator->delayTimer, 9) << "Doesn't reduces delay timer";
 }
 
 
-TEST(EmulatorTimerTest, DelayTimerTestWhenTimerIsZero)
+TEST_F(EmulatorTimerTest, DelayTimerTestWhenTimerIsZero)
 {
-    Chip8 chip8;
+    emulator->delayTimer = 0;
 
-    chip8.delayTimer = 0;
+    emulator->TimeCycle();
 
-    chip8.TimeCycle();
-
-    EXPECT_EQ(chip8.delayTimer, 0);
+    EXPECT_EQ(emulator->delayTimer, 0) << "Reduces delay timer when timer is zero";
 }
