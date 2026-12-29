@@ -13,6 +13,7 @@ set(Emulator_Dir "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 set(Emulator_Source
     ${Emulator_Dir}/source/intern/emulator.cpp
     ${Emulator_Dir}/source/intern/display.cpp
+        test_load_rom.cpp
 )
 
 add_executable(
@@ -21,6 +22,7 @@ chip8_tests
         test_cycles.cpp
         test_timers.cpp
         test_display.cpp
+        test_load_rom.cpp
 
         ${Emulator_Source}
 )
