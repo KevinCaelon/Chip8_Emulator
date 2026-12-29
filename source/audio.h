@@ -20,6 +20,11 @@ public:
         current_sine_sample = sine_sample;
     }
 
+    ~Audio()
+    {
+        SDL_DestroyAudioStream(this->stream);
+    }
+
     emu_err Initialize();
     void PlayAudio();
 };

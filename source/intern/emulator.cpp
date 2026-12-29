@@ -14,25 +14,57 @@
 emu_err Chip8::LoadRom(const std::string& filepath)
 {
     emu_err error{};
+    error.code = Error::FAILURE;
+    std::filesystem::path path = filepath;
 
-    std::ifstream file(filepath, std::ios::binary | std::ios::ate);
-
-    if (!file)
+    if (std::filesystem::is_directory(path))
     {
-        error.message << "Failed to open file: " << filepath;
-        error.code = Error::FAILURE;
+        error.message << "Trying to open a directory: " << filepath;
+        error.code = Error::Is_A_DIRECTORY;
         return error;
     }
 
-    if (file.is_open())
+    if (!std::filesystem::exists(path))
     {
+        error.message << "File does not exist: " << filepath;
+        error.code = Error::FILE_NOT_FOUND;
+        return error;
+    }
+
+    try
+    {
+
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+
+        if (!file.is_open())
+        {
+            error.message << "Cannot open file: " << filepath;
+            return error;
+        }
+
         const auto size = std::filesystem::file_size(filepath);
+
+        if ((this->StartAddress + size) > sizeof(this->memory))
+        {
+            error.message << "File too big use another rom.";
+            error.code = Error::FILE_TOO_BIG;
+            return error;
+        }
+
         const auto buffer = new char[size];
 
-        // Start at the beginning of the file and stores data inside buffer
-        file.seekg(0, std::ios::beg);
-        file.read(buffer, static_cast<long>(size));
-        file.close();
+        try
+        {
+            // Start at the beginning of the file and stores data inside buffer
+            file.seekg(0, std::ios::beg);
+            file.read(buffer, static_cast<long>(size));
+            file.close();
+        }
+        catch (const std::exception& e)
+        {
+            error.message << "Cannot read file: " << e.what();
+            return error;
+        }
 
         for (int i = 0; i < size; ++i)
         {
@@ -44,10 +76,18 @@ emu_err Chip8::LoadRom(const std::string& filepath)
         error.code = Error::SUCCESS;
         return error;
     }
-
-    error.message << "Could not open file: " << filepath;
-    error.code = Error::FAILURE;
-    return error;
+    catch (const std::ifstream::failure& e)
+    {
+        error.message << "Cannot open file: " << filepath << " Error: " << e.what();
+        error.code = Error::FILE_ERROR;
+        return error;
+    }
+    catch (const std::filesystem::filesystem_error& e)
+    {
+        error.message << e.what();
+        error.code = Error::FILE_ERROR;
+        return error;
+    }
 }
 
 

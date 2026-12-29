@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/23/26.
-//
-
 #include "../rom.h"
 
 #include <iostream>
@@ -17,12 +13,12 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
 {
     Error::Emulator_Error error{};
 
-    py::scoped_interpreter guard{};
-    py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
-
     // Calling function
     try
     {
+        py::scoped_interpreter guard{};
+        py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
+
         const py::object RomMetaDataLookup = py::module_::import("rom_metadata").attr("RomMetaDataLookup")(rom_path);
 
         const auto result = RomMetaDataLookup.attr("get_rom_metadata")().cast<py::dict>();
@@ -59,13 +55,22 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
     }
     catch (py::error_already_set &e)
     {
+        error.code = Error::FAILURE;
         if (e.matches(PyExc_FileNotFoundError)) {
-            std::cout << "File not found: " << e.what() << "\n";
+            error.message << "File not found." << e.what();
         } else if (e.matches(PyExc_PermissionError)) {
-            std::cout << e.what() << "found but not accessible\n";
+            error.message << "Permission denied." << e.what();
         } else {
-            throw;
+            error.message << "Error inside python module: " << e.what();
         }
+
+        return error;
+    }
+    catch (const std::exception &e)
+    {
+        error.message << "Caught exception: " << e.what();
+        error.code = Error::FAILURE;
+        return error;
     }
 
     error.message << "Loaded rom's metadata successfully";

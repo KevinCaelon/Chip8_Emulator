@@ -33,6 +33,7 @@ class Display
         {
             SDL_DestroyRenderer(this->Renderer);
             SDL_DestroyWindow(this->Window);
+            SDL_DestroyTexture(this->Texture);
             SDL_Quit();
         }
 

@@ -28,6 +28,7 @@ Display::Display(const int width, const int height, const int logWidth, const in
 emu_err Display::InitializeWindow(const std::string& appname, const std::string& appidentifier)
 {
     emu_err error{};
+    error.code = Error::FAILURE;
 
     // Create a Window
     SDL_SetAppMetadata(appname.c_str(), "1.0", appidentifier.c_str());
@@ -35,7 +36,6 @@ emu_err Display::InitializeWindow(const std::string& appname, const std::string&
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
     {
         error.message << "Couldn't initialize SDL: \n" << SDL_GetError();
-        error.code = Error::FAILURE;
         return error;
     }
 
@@ -43,21 +43,20 @@ emu_err Display::InitializeWindow(const std::string& appname, const std::string&
         SDL_WINDOW_RESIZABLE, &this->Window, &this->Renderer))
     {
         error.message << "Couldn't create window and renderer: \n" << SDL_GetError();
-        error.code = Error::FAILURE;
         return error;
     }
 
     if (!SDL_SetRenderLogicalPresentation(this->Renderer, this->LogicalWidth,this->LogicalHeight, SDL_LOGICAL_PRESENTATION_LETTERBOX))
     {
         error.message << "Couldn't set logical presentation: \n" << SDL_GetError();
-        error.code = Error::FAILURE;
+        return error;
     }
 
     this->Texture = SDL_CreateTexture(this->Renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, this->LogicalWidth, this->LogicalHeight);
     if (!this->Texture)
     {
         error.message << "Couldn't create texture: \n" << SDL_GetError();
-        error.code = Error::FAILURE;
+        return error;
     }
 
     SDL_SetTextureScaleMode(this->Texture, SDL_SCALEMODE_NEAREST);

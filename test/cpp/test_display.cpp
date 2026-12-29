@@ -25,5 +25,5 @@ TEST_F (DisplayTest, Initialization)
 {
     auto [code, message] = display->InitializeWindow("yeah", "bruh");
 
-    EXPECT_TRUE(code) << message.str() << std::endl << std::flush;
+    EXPECT_EQ(code, 0) << message.str() << std::endl << std::flush;
 }
