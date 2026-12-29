@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/23/26.
-//
-
 #ifndef CHIP8_EMULATOR_API_H
 #define CHIP8_EMULATOR_API_H
 #include <pybind11/embed.h>

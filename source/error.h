@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/26/26.
-//
-
 #ifndef CHIP8_EMULATOR_ERROR_H
 #define CHIP8_EMULATOR_ERROR_H
 #include <sstream>

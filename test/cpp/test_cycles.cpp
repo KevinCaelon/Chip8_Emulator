@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "../../source/emulator.h"
+#include "emulator.h"
 
 namespace
 {

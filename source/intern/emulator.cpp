@@ -1,6 +1,3 @@
-//
-// Created by kevin on 12/10/26.
-
 #include "../emulator.h"
 
 #include <cstring>

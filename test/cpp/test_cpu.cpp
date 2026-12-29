@@ -1,9 +1,5 @@
-//
-// Created by kevin on 12/27/26.
-//
-
 #include  <gtest/gtest.h>
-#include "../../source/emulator.h"
+#include "emulator.h"
 
 namespace
 {

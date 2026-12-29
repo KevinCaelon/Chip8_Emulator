@@ -1,6 +1,3 @@
-//
-// Created by kevin on 12/10/26.
-//
 #pragma once
 #ifndef CHIP8_EMULATOR_WINDOW_H
 #define CHIP8_EMULATOR_WINDOW_H
