@@ -1,15 +1,11 @@
-//
-// Created by kevin on 12/23/26.
-//
-
 #include "../rom.h"
 
 #include <iostream>
 
 RomMetaData::RomMetaData()
 {
-    this->primaryColor = 0x00000000;
-    this->secondaryColor = 0xFFFFFFFF;
+    this->primaryColor = 0x000000'00;
+    this->secondaryColor = 0xFFFFFF'FF;
     this->tickrate = 1000;
 }
 
@@ -18,11 +14,12 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
     Error::Emulator_Error error{};
 
     py::scoped_interpreter guard{};
-    py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
 
     // Calling function
     try
     {
+        py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
+
         const py::object RomMetaDataLookup = py::module_::import("rom_metadata").attr("RomMetaDataLookup")(rom_path);
 
         const auto result = RomMetaDataLookup.attr("get_rom_metadata")().cast<py::dict>();
@@ -49,7 +46,7 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
             this->platforms.push_back(rom_platform.cast<std::string>());
         }
 
-        if (auto [code, message] = LoadPlatformQuirk(); !code)
+        if (auto [code, message] = LoadPlatformQuirk(); (code & Error::FAILURE) != 0)
         {
             error.message << message.str();
             error.code = code;
@@ -60,12 +57,30 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
     catch (py::error_already_set &e)
     {
         if (e.matches(PyExc_FileNotFoundError)) {
-            std::cout << "File not found: " << e.what() << "\n";
+            error.message << "File not found: " << rom_path;
+            error.code = Error::FILE_NOT_FOUND;
         } else if (e.matches(PyExc_PermissionError)) {
-            std::cout << e.what() << "found but not accessible\n";
-        } else {
-            throw;
+            error.message << "Permission denied cannot open file: " << rom_path;
+            error.code = Error::PERMISSION_DENIED;
+        } else if (e.matches(PyExc_IsADirectoryError))
+        {
+            error.message << "Trying to open a directory: " << rom_path.c_str();
+            error.code = Error::Is_A_DIRECTORY;
         }
+        else {
+            error.message << "Error inside python module: " << e.what();
+            error.code = Error::PYTHON_ERROR;
+        }
+
+        return error;
+    }
+    catch (const std::exception &e)
+    {
+        // Handling Other c++ errors
+
+        error.message << "Caught exception: " << e.what();
+        error.code = Error::FAILURE;
+        return error;
     }
 
     error.message << "Loaded rom's metadata successfully";
@@ -75,7 +90,7 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
 
 
 /**
- * Load rom specific platform quirks and set current platfrom
+ * Load rom specific platform quirks and set current platform
  */
 Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 {

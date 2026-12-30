@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/10/26.
-//
-
 #ifndef CHIP8_EMULATOR_EMULATOR_H
 #define CHIP8_EMULATOR_EMULATOR_H
 

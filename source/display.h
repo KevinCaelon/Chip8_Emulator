@@ -1,6 +1,3 @@
-//
-// Created by kevin on 12/10/26.
-//
 #pragma once
 #ifndef CHIP8_EMULATOR_WINDOW_H
 #define CHIP8_EMULATOR_WINDOW_H
@@ -36,6 +33,7 @@ class Display
         {
             SDL_DestroyRenderer(this->Renderer);
             SDL_DestroyWindow(this->Window);
+            SDL_DestroyTexture(this->Texture);
             SDL_Quit();
         }
 

@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/18/26.
-//
-
 #ifndef CHIP8_EMULATOR_AUDIO_H
 #define CHIP8_EMULATOR_AUDIO_H
 #include <SDL3/SDL.h>
@@ -22,6 +18,11 @@ public:
     {
         this->stream = NULL;
         current_sine_sample = sine_sample;
+    }
+
+    ~Audio()
+    {
+        SDL_DestroyAudioStream(this->stream);
     }
 
     emu_err Initialize();

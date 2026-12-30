@@ -4,6 +4,12 @@ Roms/
 
 debug/
 cmake-build-debug/
+
+test/cpp/debug/
+test/cpp/cmake-build-debug/
+
 python_api/__pycache__/
+test/python/__pycache__/
+
 
 .venv/
