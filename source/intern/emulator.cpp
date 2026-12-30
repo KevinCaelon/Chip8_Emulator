@@ -15,16 +15,16 @@ emu_err Chip8::LoadRom(const std::string& filepath)
 {
     emu_err error{};
     error.code = Error::FAILURE;
-    std::filesystem::path path = filepath;
+    std::filesystem::path rom_path = filepath;
 
-    if (std::filesystem::is_directory(path))
+    if (std::filesystem::is_directory(rom_path))
     {
         error.message << "Trying to open a directory: " << filepath;
         error.code = Error::Is_A_DIRECTORY;
         return error;
     }
 
-    if (!std::filesystem::exists(path))
+    if (!std::filesystem::exists(rom_path))
     {
         error.message << "File does not exist: " << filepath;
         error.code = Error::FILE_NOT_FOUND;
@@ -34,7 +34,7 @@ emu_err Chip8::LoadRom(const std::string& filepath)
     try
     {
 
-        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        std::ifstream file(rom_path, std::ios::binary | std::ios::ate);
 
         if (!file.is_open())
         {

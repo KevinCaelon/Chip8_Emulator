@@ -5,6 +5,8 @@
 #include "emulator.h"
 
 
+namespace fs = std::filesystem;
+
 namespace
 {
     struct LoadRomTest: testing::Test
@@ -20,12 +22,19 @@ namespace
         {
             delete emulator;
         }
+
+        fs::path resolve_path(const std::string& path)
+        {
+            const fs::path current_path = fs::current_path().parent_path();
+
+            return current_path / path;
+        }
     };
 }
 
 TEST_F(LoadRomTest, TestMatchMemory)
 {
-    std::filesystem::path filepath = std::filesystem::canonical("../assets/Tetris.ch8");
+    std::filesystem::path filepath = resolve_path("assets/Tetris.ch8");
 
     std::ifstream file(filepath, std::ios::binary | std::ios::ate);
 
@@ -56,15 +65,15 @@ TEST_F(LoadRomTest, TestMatchMemory)
 
 TEST_F(LoadRomTest, FileTooBigError)
 {
-    auto [code, message] = emulator->LoadRom("../assets/BIG.ch8");
+    auto [code, message] = emulator->LoadRom(resolve_path("assets/BIG.ch8"));
 
-    EXPECT_EQ(code, Error::FILE_TOO_BIG) << "Did not throw error when opening file bigger than available memory";
+    EXPECT_EQ(code, Error::FILE_TOO_BIG) << "Expecting error when opening file bigger than available memory but got: " << message.str() << std::endl << std::flush;
 }
 
 
 TEST_F(LoadRomTest, FileNotFoundTest)
 {
-    auto [code, message] = emulator->LoadRom("../assets/Bruh.ch8");
+    auto [code, message] = emulator->LoadRom(resolve_path("assets/Bruh.ch8"));
 
     EXPECT_EQ(code, Error::FILE_NOT_FOUND) << "Did not throw error when opening non existing file" << std::endl;
 }
@@ -72,7 +81,7 @@ TEST_F(LoadRomTest, FileNotFoundTest)
 
 TEST_F(LoadRomTest, OpeningADirectoryTest)
 {
-    auto[code, message] = emulator->LoadRom("../assets");
+    auto[code, message] = emulator->LoadRom(resolve_path("assets"));
 
-    EXPECT_EQ(code, Error::Is_A_DIRECTORY) << "Did not throw error when opening directory" << std::endl;
+    EXPECT_EQ(code, Error::Is_A_DIRECTORY) << "Did not throw error when trying to load directory" << std::endl;
 }
