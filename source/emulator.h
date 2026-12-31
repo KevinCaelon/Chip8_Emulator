@@ -41,7 +41,7 @@ public:
     bool video[32][64]{};
     uint16_t opcode{};
 
-	// RomMetaData::QUIRK* quirks = new RomMetaData::QUIRK[7];
+	std::string quirks_id[7] = {"shift", "memoryIncrementByX", "memoryLeaveIUnchanged", "wrap", "jump", "vblank", "logic"};
 	RomMetaData::QUIRK quirks[7];
 
     static constexpr unsigned int FontSet_SIZE = 80;
@@ -142,11 +142,6 @@ public:
     	tableF[0x55] = &Chip8::OP_FX55;
     	tableF[0x65] = &Chip8::OP_FX65;
     }
-
-	// ~Chip8()
- //    {
-	//     delete[] this->quirks;
- //    }
 
     emu_err LoadRom(const std::string& filepath);
 

@@ -247,6 +247,11 @@ void Chip8::OP_8XY1()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] |= registers[VY];
+
+    if (quirks[6].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -259,6 +264,11 @@ void Chip8::OP_8XY2()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] &= registers[VY];
+
+    if (quirks[6].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -271,6 +281,11 @@ void Chip8::OP_8XY3()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] ^= registers[VY];
+
+    if (quirks[6].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -320,7 +335,11 @@ void Chip8::OP_8XY6()
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[VX] = registers[VY];
+    if (!quirks[0].default_behaviour)
+    {
+        registers[VX] = registers[VY];
+    }
+
     registers[0xFu] = registers[VX] & 0x01u;
     registers[VX] >>= 1;
 }
@@ -356,7 +375,11 @@ void Chip8::OP_8XYE()
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[VX] = registers[VY];
+    if (!quirks[0].default_behaviour)
+    {
+        registers[VX] = registers[VY];
+    }
+
     registers[0xF] = ( registers[VX] & 0x80u ) >> 7u;
 
     registers[VX] <<= 1;
@@ -396,6 +419,12 @@ void Chip8::OP_BNNN()
     const uint16_t address = opcode & 0x0FFFu;
 
     pc = address + registers[0x0];
+
+    if (quirks[4].default_behaviour)
+    {
+        const uint8_t VX = (opcode & 0x0F00u ) >> 8u;
+        pc = address + registers[VX];
+    }
 }
 
 
@@ -423,8 +452,8 @@ void Chip8::OP_DXYN()
     const uint8_t height = opcode & 0x000Fu;
     bool unset = false;
 
-    const uint8_t x = registers[VX] % 64;
-    const uint8_t y = registers[VY] % 32;
+    const uint8_t x = registers[VX];
+    const uint8_t y = registers[VY];
 
     for (int row = 0; row < height; ++row)
     {
@@ -579,6 +608,16 @@ void Chip8::OP_FX55()
     {
         memory[index + i] = registers[i];
     }
+
+    if (!quirks[1].default_behaviour || !quirks[2].default_behaviour)
+    {
+        index += VX + 0x1u;
+    }
+
+    if (quirks[1].default_behaviour)
+    {
+        index += VX;
+    }
 }
 
 
@@ -592,6 +631,16 @@ void Chip8::OP_FX65()
     for (uint8_t i = 0; i <= VX; ++i)
     {
         registers[i] = memory[index + i];
+    }
+
+    if (!quirks[1].default_behaviour || !quirks[2].default_behaviour)
+    {
+        index += VX + 0x1u;
+    }
+
+    if (quirks[1].default_behaviour)
+    {
+        index += VX;
     }
 }
 

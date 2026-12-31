@@ -16,9 +16,8 @@ public:
         bool default_behaviour{};
     };
 
+private:
     // Default modern chip 8 quirks
-    // QUIRK* quirks = new QUIRK[7];
-
     QUIRK quirks[7] = {
         {.id = "shift", .default_behaviour = false},
         {.id = "memoryIncrementByX", .default_behaviour = false},
@@ -29,6 +28,7 @@ public:
         {.id = "logic", .default_behaviour = false},
     };
 
+public:
     std::string title{};
     std::string description{};
     /**
