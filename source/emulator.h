@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "error.h"
+#include "rom.h"
 
 using emu_err = Error::Emulator_Error;
 
@@ -39,6 +40,11 @@ public:
     uint8_t keypad[16]{};
     bool video[32][64]{};
     uint16_t opcode{};
+
+	std::string quirks_id[6] = {"shift", "memoryLeaveIUnchanged", "wrap", "jump", "vblank", "logic"};
+	bool vblankAvailable = true;
+	std::chrono::duration<float, std::chrono::microseconds::period> vblankSleepfor{};
+	RomMetaData::QUIRK quirks[6];
 
     static constexpr unsigned int FontSet_SIZE = 80;
 
@@ -138,9 +144,6 @@ public:
     	tableF[0x55] = &Chip8::OP_FX55;
     	tableF[0x65] = &Chip8::OP_FX65;
     }
-
-	~Chip8()
-    = default;
 
     emu_err LoadRom(const std::string& filepath);
 

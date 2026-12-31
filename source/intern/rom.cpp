@@ -123,9 +123,8 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
             this->quirks[1].default_behaviour = false;
             this->quirks[2].default_behaviour = false;
             this->quirks[3].default_behaviour = false;
-            this->quirks[4].default_behaviour = false;
+            this->quirks[4].default_behaviour = true;
             this->quirks[5].default_behaviour = true;
-            this->quirks[6].default_behaviour = true;
 
             setCurrentPlatform(platform);
             return error;
@@ -153,4 +152,15 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 void RomMetaData::setCurrentPlatform(const std::string& platform)
 {
     this->currentPlatform = platform;
+}
+
+
+/**
+ * Copy loaded quirks to the destination
+ * @param dest_quirks Destination to where copy
+ */
+void RomMetaData::CopyQuirk(QUIRK dest_quirks[])
+{
+    const u_long size = std::size(this->quirks);
+    std::copy_n(this->quirks, size, dest_quirks);
 }

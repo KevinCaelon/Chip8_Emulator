@@ -247,6 +247,11 @@ void Chip8::OP_8XY1()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] |= registers[VY];
+
+    if (quirks[5].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -259,6 +264,11 @@ void Chip8::OP_8XY2()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] &= registers[VY];
+
+    if (quirks[5].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -271,6 +281,11 @@ void Chip8::OP_8XY3()
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
     registers[VX] ^= registers[VY];
+
+    if (quirks[5].default_behaviour)
+    {
+        registers[0xFu] = 0x0u;
+    }
 }
 
 
@@ -313,13 +328,19 @@ void Chip8::OP_8XY5()
 
 
 /**
- * Shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF.
+ * Stores VY in VX after that shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF.
  */
 void Chip8::OP_8XY6()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[0xF] = registers[VX] & 0x01u;
+    if (!quirks[0].default_behaviour)
+    {
+        registers[VX] = registers[VY];
+    }
+
+    registers[0xFu] = registers[VX] & 0x01u;
     registers[VX] >>= 1;
 }
 
@@ -347,11 +368,17 @@ void Chip8::OP_8XY7()
 }
 
 /**
- * Shifts VX to the left by 1, then sets VF to 1 if the most significant bit of VX prior to that shift was set, or to 0 if it was unset.
+ * Stores VY in VX and after that shifts VX to the left by 1, then sets VF to 1 if the most significant bit of VX prior to that shift was set, or to 0 if it was unset.
  */
 void Chip8::OP_8XYE()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
+
+    if (!quirks[0].default_behaviour)
+    {
+        registers[VX] = registers[VY];
+    }
 
     registers[0xF] = ( registers[VX] & 0x80u ) >> 7u;
 
@@ -391,7 +418,16 @@ void Chip8::OP_BNNN()
 {
     const uint16_t address = opcode & 0x0FFFu;
 
-    pc = address + registers[0x0];
+
+    if (quirks[3].default_behaviour)
+    {
+        const uint8_t VX = (opcode & 0x0F00u ) >> 8u;
+        pc = address + registers[VX];
+    }
+    else
+    {
+        pc = address + registers[0x0];
+    }
 }
 
 
@@ -414,32 +450,49 @@ void Chip8::OP_CXNN()
  */
 void Chip8::OP_DXYN()
 {
+
+    if (quirks[4].default_behaviour)
+    {
+        if (!this->vblankAvailable)
+        {
+            std::this_thread::sleep_for(this->vblankSleepfor);
+            this->vblankAvailable = true;
+        }
+    }
+
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
     const uint8_t height = opcode & 0x000Fu;
     bool unset = false;
 
-    const uint8_t x = registers[VX] % 64;
-    const uint8_t y = registers[VY] % 32;
+    const uint8_t x = registers[VX];
+    const uint8_t y = registers[VY];
 
     for (int row = 0; row < height; ++row)
     {
-        if ( ( y + row ) > 31) break;
+        if (!quirks[2].default_behaviour)
+        {
+            if ( ( y + row ) > 31) break;
+        }
 
-        uint8_t sprite_array = memory[index + row];
+        const uint8_t sprite_array = memory[index + row];
         for (int col = 0; col < 8; ++col)
         {
-            if ( ( x + col ) > 63) break;
+            if (!quirks[2].default_behaviour)
+            {
+                if ( ( x + col ) > 63) break;
+            }
 
-            // this output as 8bit but I want 1 bit per video index
-            const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
-            if (video[y + row][x + col] == 1 && result == 0) unset = true;
+            // this output as 8bit but video want 1 bit per index
+            const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[(y + row) % 32][(x + col) % 64];
+            if (video[(y + row) % 32][(x + col) % 64] == 1 && result == 0) unset = true;
 
-            video[y + row][x + col] = result;
+            video[(y + row) % 32][(x + col) % 64] = result;
         }
     }
 
     registers[0xF] = unset ? 1 : 0;
+    this->vblankAvailable = false;
 }
 
 
@@ -575,6 +628,12 @@ void Chip8::OP_FX55()
     {
         memory[index + i] = registers[i];
     }
+
+    if (!quirks[1].default_behaviour)
+    {
+        index += VX + 0x1u;
+    }
+
 }
 
 
@@ -589,6 +648,12 @@ void Chip8::OP_FX65()
     {
         registers[i] = memory[index + i];
     }
+
+    if (!quirks[1].default_behaviour)
+    {
+        index += VX + 0x1u;
+    }
+
 }
 
 

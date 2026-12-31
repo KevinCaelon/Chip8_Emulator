@@ -50,6 +50,8 @@ int main(const int argc, char *argv[]) {
     return code;
   }
 
+  rom_meta_data.CopyQuirk(chip8.quirks);
+
   // Display
   auto platformDisplay = Display(1600, 900, WINDOW_WIDTH, WINDOW_HEIGHT);
 
@@ -90,6 +92,11 @@ int main(const int argc, char *argv[]) {
     {
       cpuCyclePreviousTime = currentTime;
       chip8.Cycle();
+    }
+
+    if (!chip8.vblankAvailable)
+    {
+      chip8.vblankSleepfor = std::chrono::microseconds(17) - timerDeltaTime;
     }
 
     // Managing emulator timer and rendering
