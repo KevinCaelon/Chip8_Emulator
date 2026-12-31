@@ -26,6 +26,7 @@ int main(const int argc, char *argv[]) {
   try
   {
     rom_path = std::filesystem::canonical(argv[1]);
+    std::cout << rom_path << std::endl;
   }
   catch (const std::exception& e)
   {

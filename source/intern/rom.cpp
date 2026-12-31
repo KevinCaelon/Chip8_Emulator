@@ -15,7 +15,6 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
 
     py::scoped_interpreter guard{};
 
-    // Calling function
     try
     {
         py::module_::import("sys").attr("path").attr("insert")(0, ROM_METADATA_DIR);
@@ -38,12 +37,12 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
             this->secondaryColor = (std::stoul(hex_secondary.substr(1), nullptr, 16) << 8) | 0xFF;;
         }
 
-        auto rom_platforms = result["platforms"].cast<py::list>();
+        auto supported_platforms = result["platforms"].cast<py::list>();
 
         // Get all the supported platform for the rom
-        for (py::handle rom_platform : rom_platforms)
+        for (py::handle supported_platform : supported_platforms)
         {
-            this->platforms.push_back(rom_platform.cast<std::string>());
+            this->platforms.push_back(supported_platform.cast<std::string>());
         }
 
         if (auto [code, message] = LoadPlatformQuirk(); (code & Error::FAILURE) != 0)
@@ -51,6 +50,24 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
             error.message << message.str();
             error.code = code;
             return error;
+        }
+
+
+        if (result.contains("quirkyPlatforms"))
+        {
+            if (result["quirkyPlatforms"].contains(this->currentPlatform))
+            {
+                auto rom_quirks = result["quirkyPlatforms"][this->currentPlatform.c_str()].cast<py::dict>();
+                int i = 0;
+                for (const auto& [id, default_behaviour]: this->quirks)
+                {
+                    if (rom_quirks.contains(id))
+                    {
+                        this->quirks[i].default_behaviour = rom_quirks[id.c_str()].cast<py::bool_>() ;
+                    }
+                    ++i;
+                }
+            }
         }
 
     }
@@ -77,7 +94,6 @@ Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)
     catch (const std::exception &e)
     {
         // Handling Other c++ errors
-
         error.message << "Caught exception: " << e.what();
         error.code = Error::FAILURE;
         return error;
@@ -100,6 +116,7 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
 
     for ( const std::string& platform : this->platforms)
     {
+
         if (platform == "originalChip8")
         {
             this->quirks[0].default_behaviour = false;
@@ -121,7 +138,9 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
         }
     }
 
-    error.message << "Platform quirks are not supported.";
+    error.message.str("");
+    error.message.clear();
+    error.message << "Platform is not supported by this emulator";
     error.code = Error::FAILURE;
     return error;
 }

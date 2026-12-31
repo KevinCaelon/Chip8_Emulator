@@ -99,3 +99,7 @@ class RomMetaDataLookup:
                 pass
 
         return cleaned_data
+
+
+# rmdl = RomMetaDataLookup("Roms/Astro Dodge.ch8")
+# print(rmdl.get_rom_metadata())

@@ -1,7 +1,3 @@
-//
-// Created by kevin on 12/18/26.
-//
-
 #include "../audio.h"
 
 emu_err Audio::Initialize()
@@ -11,7 +7,7 @@ emu_err Audio::Initialize()
     if (!SDL_Init(SDL_INIT_AUDIO))
     {
         error.message << "Couldn't Initialize Audio: " << SDL_GetError();
-        error.code = Error::FAILURE;
+        error.code = Error::INITIALIZATION_ERROR;
         return error;
     }
 
@@ -22,7 +18,7 @@ emu_err Audio::Initialize()
     if (!stream)
     {
         error.message << "Couldn't Open Audio Device: " << SDL_GetError();
-        error.code = Error::FAILURE;
+        error.code = Error::INITIALIZATION_ERROR;
         return error;
     }
 

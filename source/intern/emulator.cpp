@@ -14,7 +14,6 @@
 emu_err Chip8::LoadRom(const std::string& filepath)
 {
     emu_err error{};
-    error.code = Error::FAILURE;
     std::filesystem::path rom_path = filepath;
 
     if (std::filesystem::is_directory(rom_path))
@@ -39,6 +38,7 @@ emu_err Chip8::LoadRom(const std::string& filepath)
         if (!file.is_open())
         {
             error.message << "Cannot open file: " << filepath;
+            error.code = Error::FILE_ERROR;
             return error;
         }
 
@@ -63,6 +63,7 @@ emu_err Chip8::LoadRom(const std::string& filepath)
         catch (const std::exception& e)
         {
             error.message << "Cannot read file: " << e.what();
+            error.code = Error::FILE_ERROR;
             return error;
         }
 

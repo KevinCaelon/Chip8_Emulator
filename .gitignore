@@ -2,10 +2,10 @@
 
 Roms/
 
-debug/
+*build*/
 cmake-build-debug/
 
-test/cpp/debug/
+test/cpp/*build*/
 test/cpp/cmake-build-debug/
 
 python_api/__pycache__/

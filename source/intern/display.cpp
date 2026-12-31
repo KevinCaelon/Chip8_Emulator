@@ -1,6 +1,3 @@
-//
-// Created by kevin on 12/10/26.
-
 #include "../display.h"
 
 #include <iostream>
@@ -28,7 +25,7 @@ Display::Display(const int width, const int height, const int logWidth, const in
 emu_err Display::InitializeWindow(const std::string& appname, const std::string& appidentifier)
 {
     emu_err error{};
-    error.code = Error::FAILURE;
+    error.code = Error::INITIALIZATION_ERROR;
 
     // Create a Window
     SDL_SetAppMetadata(appname.c_str(), "1.0", appidentifier.c_str());

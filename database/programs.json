@@ -3930,7 +3930,7 @@
       },
       "ac621d9fcada302ba6965768229ef130630bc525": {
         "file": "Astro Dodge [Revival Studios, 2008].ch8",
-        "platforms": [],
+        "platforms": ["originalChip8"],
         "quirkyPlatforms": {
           "originalChip8": {
             "memoryLeaveIUnchanged": true
