@@ -7,7 +7,7 @@ class RomMetaDataLookup:
     __rootDir = PurePath(__currentDir).parent
 
 
-    def __init__(self, rom_file: str, tickrate: int = 1000):
+    def __init__(self, rom_file: str, tickrate: int = 500):
         self.romFile: str = rom_file
         self.hash_path: PurePath = self.__resolvePath("database/sha1-hashes.json")
         self.program_file: PurePath = self.__resolvePath("database/programs.json")

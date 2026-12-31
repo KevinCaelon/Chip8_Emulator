@@ -8,14 +8,6 @@
     "ifFalse": "Opcodes `8XY6` and `8XYE` take `vY` as input and `vX` as output"
   },
   {
-    "id": "memoryIncrementByX",
-    "name": "Load/Store quirk: increment index register by X",
-    "description": "On most systems storing and retrieving data between registers and memory increments the `i` register with `X + 1` (the number of registers read or written). So for each register read or writen, the index register would be incremented. The CHIP-48 interpreter for the HP48 would only increment the `i` register by `X`, introducing the first load/store quirk.",
-    "default": false,
-    "ifTrue": "`FX55` and `FX65` increment the `i` register with `X`",
-    "ifFalse": "`FX55` and `FX65` increment the `i` register with `X + 1`"
-  },
-  {
     "id": "memoryLeaveIUnchanged",
     "name": "Load/Store quirk: leave index register unchanged",
     "description": "On most systems storing and retrieving data between registers and memory increments the `i` register relative to the number of registers read or written. The Superchip 1.1 interpreter for the HP48 however did not increment the `i` register at all, introducing the second load/store quirk.",

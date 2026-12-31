@@ -248,7 +248,7 @@ void Chip8::OP_8XY1()
 
     registers[VX] |= registers[VY];
 
-    if (quirks[6].default_behaviour)
+    if (quirks[5].default_behaviour)
     {
         registers[0xFu] = 0x0u;
     }
@@ -265,7 +265,7 @@ void Chip8::OP_8XY2()
 
     registers[VX] &= registers[VY];
 
-    if (quirks[6].default_behaviour)
+    if (quirks[5].default_behaviour)
     {
         registers[0xFu] = 0x0u;
     }
@@ -282,7 +282,7 @@ void Chip8::OP_8XY3()
 
     registers[VX] ^= registers[VY];
 
-    if (quirks[6].default_behaviour)
+    if (quirks[5].default_behaviour)
     {
         registers[0xFu] = 0x0u;
     }
@@ -420,7 +420,7 @@ void Chip8::OP_BNNN()
 
     pc = address + registers[0x0];
 
-    if (quirks[4].default_behaviour)
+    if (quirks[3].default_behaviour)
     {
         const uint8_t VX = (opcode & 0x0F00u ) >> 8u;
         pc = address + registers[VX];
@@ -457,18 +457,24 @@ void Chip8::OP_DXYN()
 
     for (int row = 0; row < height; ++row)
     {
-        if ( ( y + row ) > 31) break;
+        if (!quirks[2].default_behaviour)
+        {
+            if ( ( y + row ) > 31) break;
+        }
 
-        uint8_t sprite_array = memory[index + row];
+        const uint8_t sprite_array = memory[index + row];
         for (int col = 0; col < 8; ++col)
         {
-            if ( ( x + col ) > 63) break;
+            if (!quirks[col].default_behaviour)
+            {
+                if ( ( x + col ) > 63) break;
+            }
 
-            // this output as 8bit but I want 1 bit per video index
-            const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[y + row][x + col];
-            if (video[y + row][x + col] == 1 && result == 0) unset = true;
+            // this output as 8bit but video want 1 bit per index
+            const uint8_t result = ( sprite_array >> ( 7 - col ) & 0x01u ) ^ video[(y + row) % 32][(x + col) % 64];
+            if (video[(y + row) % 32][(x + col) % 64] == 1 && result == 0) unset = true;
 
-            video[y + row][x + col] = result;
+            video[(y + row) % 32][(x + col) % 64] = result;
         }
     }
 
@@ -609,15 +615,11 @@ void Chip8::OP_FX55()
         memory[index + i] = registers[i];
     }
 
-    if (!quirks[1].default_behaviour || !quirks[2].default_behaviour)
+    if (!quirks[1].default_behaviour)
     {
         index += VX + 0x1u;
     }
 
-    if (quirks[1].default_behaviour)
-    {
-        index += VX;
-    }
 }
 
 
@@ -633,15 +635,11 @@ void Chip8::OP_FX65()
         registers[i] = memory[index + i];
     }
 
-    if (!quirks[1].default_behaviour || !quirks[2].default_behaviour)
+    if (!quirks[1].default_behaviour)
     {
         index += VX + 0x1u;
     }
 
-    if (quirks[1].default_behaviour)
-    {
-        index += VX;
-    }
 }
 
 

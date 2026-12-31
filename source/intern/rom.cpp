@@ -123,9 +123,8 @@ Error::Emulator_Error RomMetaData::LoadPlatformQuirk()
             this->quirks[1].default_behaviour = false;
             this->quirks[2].default_behaviour = false;
             this->quirks[3].default_behaviour = false;
-            this->quirks[4].default_behaviour = false;
+            this->quirks[4].default_behaviour = true;
             this->quirks[5].default_behaviour = true;
-            this->quirks[6].default_behaviour = true;
 
             setCurrentPlatform(platform);
             return error;

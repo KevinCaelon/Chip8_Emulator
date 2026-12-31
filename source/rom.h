@@ -18,9 +18,8 @@ public:
 
 private:
     // Default modern chip 8 quirks
-    QUIRK quirks[7] = {
+    QUIRK quirks[6] = {
         {.id = "shift", .default_behaviour = false},
-        {.id = "memoryIncrementByX", .default_behaviour = false},
         {.id = "memoryLeaveIUnchanged", .default_behaviour = false},
         {.id = "wrap", .default_behaviour = false},
         {.id = "jump", .default_behaviour = false},

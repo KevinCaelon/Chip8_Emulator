@@ -41,8 +41,8 @@ public:
     bool video[32][64]{};
     uint16_t opcode{};
 
-	std::string quirks_id[7] = {"shift", "memoryIncrementByX", "memoryLeaveIUnchanged", "wrap", "jump", "vblank", "logic"};
-	RomMetaData::QUIRK quirks[7];
+	std::string quirks_id[6] = {"shift", "memoryLeaveIUnchanged", "wrap", "jump", "vblank", "logic"};
+	RomMetaData::QUIRK quirks[6];
 
     static constexpr unsigned int FontSet_SIZE = 80;
 
