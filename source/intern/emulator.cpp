@@ -318,8 +318,10 @@ void Chip8::OP_8XY5()
 void Chip8::OP_8XY6()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
-    registers[0xF] = registers[VX] & 0x01u;
+    registers[VX] = registers[VY];
+    registers[0xFu] = registers[VX] & 0x01u;
     registers[VX] >>= 1;
 }
 
@@ -352,7 +354,9 @@ void Chip8::OP_8XY7()
 void Chip8::OP_8XYE()
 {
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
+    const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
 
+    registers[VX] = registers[VY];
     registers[0xF] = ( registers[VX] & 0x80u ) >> 7u;
 
     registers[VX] <<= 1;

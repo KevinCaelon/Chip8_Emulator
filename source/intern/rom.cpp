@@ -154,3 +154,14 @@ void RomMetaData::setCurrentPlatform(const std::string& platform)
 {
     this->currentPlatform = platform;
 }
+
+
+/**
+ * Copy loaded quirks to the destination
+ * @param dest_quirks Destination to where copy
+ */
+void RomMetaData::CopyQuirk(QUIRK dest_quirks[])
+{
+    const u_long size = std::size(this->quirks);
+    std::copy_n(this->quirks, size, dest_quirks);
+}

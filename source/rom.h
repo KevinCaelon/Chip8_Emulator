@@ -7,22 +7,18 @@ namespace py = pybind11;
 
 class RomMetaData
 {
-private:
-    struct QUIRK
-    {
-        std::string id;
-        bool default_behaviour;
-    };
-
-    struct PLATFORM
-    {
-        std::string name;
-        QUIRK quirks[7];
-    };
 
 public:
 
-    // Dfault modern chip 8 quirks
+    struct QUIRK
+    {
+        std::string id;
+        bool default_behaviour{};
+    };
+
+    // Default modern chip 8 quirks
+    // QUIRK* quirks = new QUIRK[7];
+
     QUIRK quirks[7] = {
         {.id = "shift", .default_behaviour = false},
         {.id = "memoryIncrementByX", .default_behaviour = false},
@@ -51,8 +47,8 @@ public:
 
     void setCurrentPlatform(const std::string& platform);
 
-    // prefer original chip8 if is in platform if not then modern if not again then close program with message
-    // load required platform quirk in Quirk and then use it when running opcodes.
+    void CopyQuirk(QUIRK dest_quirks[]);
+
 };
 
 
