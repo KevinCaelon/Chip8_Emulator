@@ -42,6 +42,8 @@ public:
     uint16_t opcode{};
 
 	std::string quirks_id[6] = {"shift", "memoryLeaveIUnchanged", "wrap", "jump", "vblank", "logic"};
+	bool vblankAvailable = true;
+	std::chrono::duration<float, std::chrono::microseconds::period> vblankSleepfor{};
 	RomMetaData::QUIRK quirks[6];
 
     static constexpr unsigned int FontSet_SIZE = 80;

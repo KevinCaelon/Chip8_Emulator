@@ -94,6 +94,11 @@ int main(const int argc, char *argv[]) {
       chip8.Cycle();
     }
 
+    if (!chip8.vblankAvailable)
+    {
+      chip8.vblankSleepfor = std::chrono::microseconds(17) - timerDeltaTime;
+    }
+
     // Managing emulator timer and rendering
     if (timerDeltaTime > std::chrono::milliseconds{17})
     {

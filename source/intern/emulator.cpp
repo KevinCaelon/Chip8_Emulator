@@ -328,7 +328,7 @@ void Chip8::OP_8XY5()
 
 
 /**
- * Shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF.
+ * Stores VY in VX after that shifts VX to the right by 1, then stores the least significant bit of VX prior to the shift into VF.
  */
 void Chip8::OP_8XY6()
 {
@@ -368,7 +368,7 @@ void Chip8::OP_8XY7()
 }
 
 /**
- * Shifts VX to the left by 1, then sets VF to 1 if the most significant bit of VX prior to that shift was set, or to 0 if it was unset.
+ * Stores VY in VX and after that shifts VX to the left by 1, then sets VF to 1 if the most significant bit of VX prior to that shift was set, or to 0 if it was unset.
  */
 void Chip8::OP_8XYE()
 {
@@ -418,12 +418,15 @@ void Chip8::OP_BNNN()
 {
     const uint16_t address = opcode & 0x0FFFu;
 
-    pc = address + registers[0x0];
 
     if (quirks[3].default_behaviour)
     {
         const uint8_t VX = (opcode & 0x0F00u ) >> 8u;
         pc = address + registers[VX];
+    }
+    else
+    {
+        pc = address + registers[0x0];
     }
 }
 
@@ -447,6 +450,16 @@ void Chip8::OP_CXNN()
  */
 void Chip8::OP_DXYN()
 {
+
+    if (quirks[4].default_behaviour)
+    {
+        if (!this->vblankAvailable)
+        {
+            std::this_thread::sleep_for(this->vblankSleepfor);
+            this->vblankAvailable = true;
+        }
+    }
+
     const uint8_t VX = ( opcode & 0x0F00u ) >> 8u;
     const uint8_t VY = ( opcode & 0x00F0u ) >> 4u;
     const uint8_t height = opcode & 0x000Fu;
@@ -465,7 +478,7 @@ void Chip8::OP_DXYN()
         const uint8_t sprite_array = memory[index + row];
         for (int col = 0; col < 8; ++col)
         {
-            if (!quirks[col].default_behaviour)
+            if (!quirks[2].default_behaviour)
             {
                 if ( ( x + col ) > 63) break;
             }
@@ -479,6 +492,7 @@ void Chip8::OP_DXYN()
     }
 
     registers[0xF] = unset ? 1 : 0;
+    this->vblankAvailable = false;
 }
 
 
