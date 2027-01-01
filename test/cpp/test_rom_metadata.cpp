@@ -24,7 +24,7 @@ namespace
 
         fs::path resolve_path(const std::string& path)
         {
-            const fs::path current_path = fs::current_path().parent_path();
+            const fs::path current_path = TEST_SOURCE_DIR;
 
             return current_path / path;
         }
@@ -74,7 +74,7 @@ TEST_F(RomMetaDataTest, LoadingRomData_Test)
 
     auto [code, message] = rom_meta_data->LoadRomData(rom_path);
 
-    EXPECT_EQ(code, Error::SUCCESS) << "Did not load rom data\n";
+    EXPECT_EQ(code, Error::SUCCESS) << "Did not load rom data and got this error: " << message.str() << std::endl << std::flush;
     EXPECT_STREQ(rom_meta_data->title.c_str(), "Tetris") << "Did not set title correctly\n";
     EXPECT_STREQ(rom_meta_data->currentPlatform.c_str(), "originalChip8") << "Did not set current platform correctly\n";
     EXPECT_EQ(rom_meta_data->tickrate, 500) << "Did not set tickrate correctly\n";

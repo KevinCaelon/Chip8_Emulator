@@ -25,7 +25,7 @@ namespace
 
         fs::path resolve_path(const std::string& path)
         {
-            const fs::path current_path = fs::current_path().parent_path();
+            const fs::path current_path = TEST_SOURCE_DIR;
 
             return current_path / path;
         }

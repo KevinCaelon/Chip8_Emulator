@@ -6,7 +6,7 @@ RomMetaData::RomMetaData()
 {
     this->primaryColor = 0x000000'00;
     this->secondaryColor = 0xFFFFFF'FF;
-    this->tickrate = 1000;
+    this->tickrate = 500;
 }
 
 Error::Emulator_Error RomMetaData::LoadRomData(const std::string& rom_path)

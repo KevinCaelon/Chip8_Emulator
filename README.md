@@ -7,6 +7,13 @@ A simple implementation of chip 8 emulator written in C++ using SDL 3.0 for mana
 
 It implements 34 out of 35 opcode inside CHIP-8 except for opcode 0NNN.
 
+---
+
+![tetris_gameplay](assets/Tetris.gif)
+![astro_dodge_gameplay](assets/AstroDodge.gif)
+
+---
+
 ## Install dependencies
 Install pybind11 and SDL3 in fedora
 ```bash
@@ -23,13 +30,12 @@ uv sync
 
 Create a new directory name debug and change into it
 ```bash
-mkdir build
+cmake -B build
 cd build
 ```
 
 Build the executable using make
 ```bash
-cmake ..
 make
 ```
 
@@ -59,6 +65,19 @@ Running emulator from the same directory
 Running python test
 ```bash
 pytest test/python/test_main.py
+```
+
+Running cpp test
+Creating new directory for test build files and change your current working dir to that 
+```bash
+cd test/cpp
+cmake -B test_build
+cd test_build
+```
+Build and run the test files
+```bash
+make
+./chip8_tests
 ```
 
 ---

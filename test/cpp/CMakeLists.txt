@@ -23,7 +23,7 @@ chip8_tests
         test_cpu.cpp
         test_cycles.cpp
         test_timers.cpp
-#        test_display.cpp
+        test_display.cpp
         test_load_rom.cpp
         test_rom_metadata.cpp
 
@@ -40,4 +40,5 @@ gtest_discover_tests(chip8_tests)
 target_compile_definitions(
         chip8_tests PRIVATE
         ROM_METADATA_DIR="${Emulator_Dir}/python_api"
+        TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
